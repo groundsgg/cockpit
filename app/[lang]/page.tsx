@@ -3,12 +3,21 @@ import { redirect } from "next/navigation";
 import { verifySession, getUser } from "@/lib/dal";
 import { AuthButton } from "@/components/auth-button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LocaleToggle } from "@/components/locale-toggle";
+import { getDictionary } from "./dictionaries";
+import type { Locale } from "./dictionaries";
 
-export default async function Home() {
+export default async function Home({
+  params,
+}: {
+  params: Promise<{ lang: Locale }>;
+}) {
+  const { lang } = await params;
+  const dict = await getDictionary(lang);
   const session = await verifySession();
 
   if (!session) {
-    redirect("/login");
+    redirect(`/${lang}/login`);
   }
 
   const user = await getUser();
@@ -19,51 +28,53 @@ export default async function Home() {
         <div className="mb-8 flex items-center justify-between">
           <div>
             <h1 className="text-4xl font-bold tracking-tight">
-              Cockpit Dashboard
+              {dict.home.title}
             </h1>
             <p className="text-muted-foreground mt-2">
-              Administration für grounds.gg
+              {dict.home.administrationSubtitle}
             </p>
             {user && (
               <p className="text-sm text-muted-foreground mt-1">
-                Angemeldet als {user.email || user.name}
+                {dict.home.loggedInAs} {user.email || user.name}
               </p>
             )}
           </div>
           <div className="flex items-center gap-2">
+            <LocaleToggle />
             <ThemeToggle />
-            <AuthButton />
+            <AuthButton signOutText={dict.common.signOut} />
           </div>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <DashboardCard
-            title="Benutzer"
-            description="Benutzer verwalten"
+            title={dict.home.users.title}
+            description={dict.home.users.description}
             icon={Users}
           />
           <DashboardCard
-            title="Aktivität"
-            description="Systemaktivität überwachen"
+            title={dict.home.activity.title}
+            description={dict.home.activity.description}
             icon={Activity}
           />
           <DashboardCard
-            title="Einstellungen"
-            description="Systemeinstellungen"
+            title={dict.home.settings.title}
+            description={dict.home.settings.description}
             icon={Settings}
           />
           <DashboardCard
-            title="Dashboard"
-            description="Übersicht"
+            title={dict.home.dashboard.title}
+            description={dict.home.dashboard.description}
             icon={LayoutDashboard}
           />
         </div>
 
         <div className="mt-8 rounded-lg border bg-card p-6">
-          <h2 className="text-2xl font-semibold mb-4">Willkommen im Cockpit</h2>
+          <h2 className="text-2xl font-semibold mb-4">
+            {dict.home.welcomeTitle}
+          </h2>
           <p className="text-muted-foreground">
-            Dieses Dashboard wurde erfolgreich mit Next.js 16.0.1, TypeScript,
-            Tailwind CSS, shadcn/ui und lucide-react eingerichtet.
+            {dict.home.welcomeDescription}
           </p>
         </div>
       </div>

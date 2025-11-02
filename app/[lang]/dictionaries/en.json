@@ -1,0 +1,51 @@
+{
+  "metadata": {
+    "title": "Cockpit - grounds.gg Administration",
+    "description": "Dashboard for the administration of grounds.gg"
+  },
+  "common": {
+    "dashboard": "Dashboard",
+    "welcome": "Welcome to Cockpit",
+    "administration": "Administration",
+    "settings": "Settings",
+    "users": "Users",
+    "activity": "Activity",
+    "overview": "Overview",
+    "signOut": "Sign Out",
+    "locale": {
+      "en": "English",
+      "de": "German",
+      "switchTo": "Switch to"
+    }
+  },
+  "login": {
+    "title": "Sign In",
+    "subtitle": "Sign in with your Google account",
+    "button": "Sign in with Google",
+    "dashboardTitle": "Cockpit Dashboard",
+    "administrationSubtitle": "Administration for grounds.gg"
+  },
+  "home": {
+    "title": "Cockpit Dashboard",
+    "administrationSubtitle": "Administration for grounds.gg",
+    "loggedInAs": "Logged in as",
+    "welcomeTitle": "Welcome to Cockpit",
+    "welcomeDescription": "This dashboard has been successfully set up with Next.js 16.0.1, TypeScript, Tailwind CSS, shadcn/ui and lucide-react.",
+    "users": {
+      "title": "Users",
+      "description": "Manage users"
+    },
+    "activity": {
+      "title": "Activity",
+      "description": "Monitor system activity"
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "System settings"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "description": "Overview"
+    }
+  }
+}
