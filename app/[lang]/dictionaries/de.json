@@ -14,6 +14,17 @@
     "signOut": "Abmelden",
     "help": "Hilfe",
     "search": "Suchen",
+    "general": "Allgemein",
+    "support": "Support",
+    "gameSettings": "Spiel-Einstellungen",
+    "tickets": "Tickets",
+    "faq": "FAQ",
+    "documentation": "Dokumentation",
+    "contact": "Kontakt",
+    "gameModes": "Spielmodi",
+    "rules": "Regeln",
+    "events": "Ereignisse",
+    "adminSettings": "Admin-Einstellungen",
     "locale": {
       "en": "Englisch",
       "de": "Deutsch",
@@ -54,5 +65,61 @@
       "title": "Dashboard",
       "description": "Übersicht"
     }
+  },
+  "activity": {
+    "title": "Aktivität",
+    "description": "Aktuelle Aktivitäten und Ereignisse anzeigen"
+  },
+  "support": {
+    "tickets": {
+      "title": "Tickets",
+      "description": "Support-Tickets verwalten"
+    },
+    "banSuspension": {
+      "title": "Ban / Sperr-Verwaltung",
+      "description": "Benutzersperren und -sperren verwalten"
+    },
+    "otherTools": {
+      "title": "Weitere Tools",
+      "description": "Zusätzliche Support-Tools"
+    },
+    "userLookup": {
+      "title": "Benutzer-Suche",
+      "description": "Benutzerinformationen suchen"
+    },
+    "auditLog": {
+      "title": "Audit-Protokoll",
+      "description": "System-Audit-Protokolle anzeigen"
+    },
+    "systemHealth": {
+      "title": "System-Gesundheit",
+      "description": "System-Gesundheit und -Leistung überwachen"
+    },
+    "reportManager": {
+      "title": "Meldungs-Verwaltung",
+      "description": "Benutzermeldungen verwalten"
+    }
+  },
+  "gameSettings": {
+    "general": {
+      "title": "Allgemeine Einstellungen",
+      "description": "Allgemeine Spieleinstellungen konfigurieren"
+    },
+    "gameModes": {
+      "title": "Spielmodi",
+      "description": "Spielmodi und Konfigurationen verwalten"
+    },
+    "rules": {
+      "title": "Regeln",
+      "description": "Spielregeln konfigurieren"
+    },
+    "events": {
+      "title": "Ereignisse",
+      "description": "Spielereignisse verwalten"
+    }
+  },
+  "cockpit": {
+    "version": "Version",
+    "description": "Administrations-Dashboard für grounds.gg"
   }
 }

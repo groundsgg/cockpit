@@ -7,7 +7,7 @@ export function LocaleTransitionHandler() {
   useEffect(() => {
     // Check if locale-changing cookie exists
     const cookies = document.cookie.split(";");
-    const localeChangingCookie = cookies.find(c =>
+    const localeChangingCookie = cookies.find((c) =>
       c.trim().startsWith(`${LOCALE_CHANGING_COOKIE_NAME}=`)
     );
 

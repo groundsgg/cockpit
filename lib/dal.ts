@@ -10,7 +10,7 @@ export const verifySession = cache(async () => {
     const cookieStore = await cookies();
     const allCookies = cookieStore.getAll();
     const cookieHeader = allCookies
-      .map(cookie => `${cookie.name}=${cookie.value}`)
+      .map((cookie) => `${cookie.name}=${cookie.value}`)
       .join("; ");
 
     const baseURL =

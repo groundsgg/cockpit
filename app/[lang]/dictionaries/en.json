@@ -14,6 +14,17 @@
     "signOut": "Sign Out",
     "help": "Help",
     "search": "Search",
+    "general": "General",
+    "support": "Support",
+    "gameSettings": "Game Settings",
+    "tickets": "Tickets",
+    "faq": "FAQ",
+    "documentation": "Documentation",
+    "contact": "Contact",
+    "gameModes": "Game Modes",
+    "rules": "Rules",
+    "events": "Events",
+    "adminSettings": "Admin Settings",
     "locale": {
       "en": "English",
       "de": "German",
@@ -54,5 +65,61 @@
       "title": "Dashboard",
       "description": "Overview"
     }
+  },
+  "activity": {
+    "title": "Activity",
+    "description": "View recent activities and events"
+  },
+  "support": {
+    "tickets": {
+      "title": "Tickets",
+      "description": "Manage support tickets"
+    },
+    "banSuspension": {
+      "title": "Ban / Suspension Management",
+      "description": "Manage user bans and suspensions"
+    },
+    "otherTools": {
+      "title": "Other Tools",
+      "description": "Additional support tools"
+    },
+    "userLookup": {
+      "title": "User Lookup",
+      "description": "Look up user information"
+    },
+    "auditLog": {
+      "title": "Audit Log",
+      "description": "View system audit logs"
+    },
+    "systemHealth": {
+      "title": "System Health",
+      "description": "Monitor system health and performance"
+    },
+    "reportManager": {
+      "title": "Report Manager",
+      "description": "Manage user reports"
+    }
+  },
+  "gameSettings": {
+    "general": {
+      "title": "General Settings",
+      "description": "Configure general game settings"
+    },
+    "gameModes": {
+      "title": "Game Modes",
+      "description": "Manage game modes and configurations"
+    },
+    "rules": {
+      "title": "Rules",
+      "description": "Configure game rules"
+    },
+    "events": {
+      "title": "Events",
+      "description": "Manage game events"
+    }
+  },
+  "cockpit": {
+    "version": "Version",
+    "description": "Administration Dashboard for grounds.gg"
   }
 }

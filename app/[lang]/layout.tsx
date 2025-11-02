@@ -67,7 +67,15 @@ export default async function RootLayout({
                   }
                 : undefined
             }
-            dict={dict.common}
+            dict={{
+              ...dict.common,
+              cockpit: dict.cockpit,
+            }}
+            fullDict={{
+              activity: dict.activity,
+              support: dict.support,
+              gameSettings: dict.gameSettings,
+            }}
             lang={lang}
           >
             {children}

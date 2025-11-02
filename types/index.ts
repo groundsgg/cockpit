@@ -43,6 +43,22 @@ export type CommonDict = {
   search: string;
   signOut: string;
   theme: ThemeDict;
+  activity: string;
+  general: string;
+  support: string;
+  gameSettings: string;
+  tickets: string;
+  faq: string;
+  documentation: string;
+  contact: string;
+  gameModes: string;
+  rules: string;
+  events: string;
+  adminSettings: string;
+  cockpit?: {
+    version: string;
+    description: string;
+  };
 };
 
 /**
