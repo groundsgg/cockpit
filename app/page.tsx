@@ -1,16 +1,35 @@
 import { LayoutDashboard, Users, Settings, Activity } from "lucide-react";
+import { redirect } from "next/navigation";
+import { verifySession, getUser } from "@/lib/dal";
+import { AuthButton } from "@/components/auth-button";
 
-export default function Home() {
+export default async function Home() {
+  const session = await verifySession();
+
+  if (!session) {
+    redirect("/login");
+  }
+
+  const user = await getUser();
+
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold tracking-tight">
-            Cockpit Dashboard
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            Administration für grounds.gg
-          </p>
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-4xl font-bold tracking-tight">
+              Cockpit Dashboard
+            </h1>
+            <p className="text-muted-foreground mt-2">
+              Administration für grounds.gg
+            </p>
+            {user && (
+              <p className="text-sm text-muted-foreground mt-1">
+                Angemeldet als {user.email || user.name}
+              </p>
+            )}
+          </div>
+          <AuthButton />
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
