@@ -33,7 +33,7 @@ export function AppHeader({ dict, lang }: AppHeaderProps) {
     const pathWithoutLang = pathname?.replace(`/${lang}`, "") || "";
 
     // Find matching nav item
-    const matchingItem = navItems.find((item) => {
+    const matchingItem = navItems.find(item => {
       if (item.url === "") {
         return pathWithoutLang === "" || pathWithoutLang === "/";
       }

@@ -2,8 +2,13 @@
 
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { Languages } from "lucide-react";
-
-type Locale = "en" | "de";
+import type { Locale } from "@/types";
+import {
+  LOCALE_COOKIE_NAME,
+  LOCALE_CHANGING_COOKIE_NAME,
+  LOCALE_COOKIE_MAX_AGE,
+  LOCALE_CHANGING_COOKIE_MAX_AGE,
+} from "@/constants/app";
 
 export function LocaleToggle() {
   const params = useParams();
@@ -22,12 +27,12 @@ export function LocaleToggle() {
     document.documentElement.classList.add("no-theme-transition");
 
     // Set cookie flag to persist state across page reload
-    document.cookie = `locale-changing=1; path=/; max-age=60; SameSite=Lax`;
+    document.cookie = `${LOCALE_CHANGING_COOKIE_NAME}=1; path=/; max-age=${LOCALE_CHANGING_COOKIE_MAX_AGE}; SameSite=Lax`;
 
     // Use requestAnimationFrame to ensure class is applied before navigation
     requestAnimationFrame(() => {
       // Save locale preference to cookie
-      document.cookie = `NEXT_LOCALE=${otherLocale}; path=/; max-age=31536000; SameSite=Lax`;
+      document.cookie = `${LOCALE_COOKIE_NAME}=${otherLocale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; SameSite=Lax`;
 
       // Handle root routes (/en or /de)
       if (pathname === `/${currentLocale}`) {

@@ -2,16 +2,23 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
+import { logger } from "@/lib/logger";
+import { DEFAULT_BASE_URL } from "@/constants/app";
 
 export const verifySession = cache(async () => {
   try {
     const cookieStore = await cookies();
     const allCookies = cookieStore.getAll();
     const cookieHeader = allCookies
-      .map((cookie) => `${cookie.name}=${cookie.value}`)
+      .map(cookie => `${cookie.name}=${cookie.value}`)
       .join("; ");
 
-    const request = new Request("http://localhost:3000", {
+    const baseURL =
+      process.env.BETTER_AUTH_URL ||
+      process.env.NEXT_PUBLIC_BETTER_AUTH_URL ||
+      DEFAULT_BASE_URL;
+
+    const request = new Request(baseURL, {
       headers: {
         cookie: cookieHeader,
       },
@@ -22,7 +29,9 @@ export const verifySession = cache(async () => {
     });
     return session;
   } catch (error) {
-    console.log("Failed to verify session");
+    logger.error("Failed to verify session", error, {
+      context: "verifySession",
+    });
     return null;
   }
 });
@@ -35,7 +44,9 @@ export const getUser = cache(async () => {
     }
     return session.user;
   } catch (error) {
-    console.log("Failed to fetch user");
+    logger.error("Failed to fetch user", error, {
+      context: "getUser",
+    });
     return null;
   }
 });

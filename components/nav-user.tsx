@@ -29,23 +29,17 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { authClient } from "@/lib/auth-client";
-
-type User = {
-  name?: string;
-  email?: string;
-  avatar?: string;
-};
+import type { User, NavUserDict, Locale } from "@/types";
+import {
+  LOCALE_COOKIE_NAME,
+  LOCALE_CHANGING_COOKIE_NAME,
+  LOCALE_COOKIE_MAX_AGE,
+  LOCALE_CHANGING_COOKIE_MAX_AGE,
+} from "@/constants/app";
 
 type NavUserProps = {
   user: User;
-  dict: {
-    signOut: string;
-    theme: {
-      light: string;
-      dark: string;
-      system: string;
-    };
-  };
+  dict: NavUserDict;
   lang: string;
 };
 
@@ -56,8 +50,8 @@ export function NavUser({ user, dict, lang }: NavUserProps) {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
-  const currentLocale = (lang as "en" | "de") || "en";
-  const otherLocale: "en" | "de" = currentLocale === "en" ? "de" : "en";
+  const currentLocale = (lang as Locale) || "en";
+  const otherLocale: Locale = currentLocale === "en" ? "de" : "en";
 
   useEffect(() => {
     startTransition(() => {
@@ -81,12 +75,12 @@ export function NavUser({ user, dict, lang }: NavUserProps) {
     document.documentElement.classList.add("no-theme-transition");
 
     // Set cookie flag to persist state across page reload
-    document.cookie = `locale-changing=1; path=/; max-age=60; SameSite=Lax`;
+    document.cookie = `${LOCALE_CHANGING_COOKIE_NAME}=1; path=/; max-age=${LOCALE_CHANGING_COOKIE_MAX_AGE}; SameSite=Lax`;
 
     // Use requestAnimationFrame to ensure class is applied before navigation
     requestAnimationFrame(() => {
       // Save locale preference to cookie
-      document.cookie = `NEXT_LOCALE=${otherLocale}; path=/; max-age=31536000; SameSite=Lax`;
+      document.cookie = `${LOCALE_COOKIE_NAME}=${otherLocale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; SameSite=Lax`;
 
       // Handle root routes (/en or /de)
       if (pathname === `/${currentLocale}`) {
@@ -145,7 +139,7 @@ export function NavUser({ user, dict, lang }: NavUserProps) {
   const initials = user.name
     ? user.name
         .split(" ")
-        .map((n) => n[0])
+        .map(n => n[0])
         .join("")
         .toUpperCase()
         .slice(0, 2)

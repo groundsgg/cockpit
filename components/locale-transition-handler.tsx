@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import { LOCALE_CHANGING_COOKIE_NAME } from "@/constants/app";
 
 export function LocaleTransitionHandler() {
   useEffect(() => {
     // Check if locale-changing cookie exists
     const cookies = document.cookie.split(";");
-    const localeChangingCookie = cookies.find((c) =>
-      c.trim().startsWith("locale-changing=")
+    const localeChangingCookie = cookies.find(c =>
+      c.trim().startsWith(`${LOCALE_CHANGING_COOKIE_NAME}=`)
     );
 
     if (localeChangingCookie) {
@@ -16,7 +17,7 @@ export function LocaleTransitionHandler() {
 
       // Remove the cookie after a short delay to clean up
       setTimeout(() => {
-        document.cookie = "locale-changing=; path=/; max-age=0";
+        document.cookie = `${LOCALE_CHANGING_COOKIE_NAME}=; path=/; max-age=0`;
         // Remove the class after theme has been applied
         requestAnimationFrame(() => {
           setTimeout(() => {

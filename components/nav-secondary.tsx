@@ -12,12 +12,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-
-type NavItem = {
-  title: string;
-  url: string;
-  icon?: Icon;
-};
+import type { NavItem } from "@/types";
 
 export function NavSecondary({
   items,
@@ -31,7 +26,7 @@ export function NavSecondary({
     <SidebarGroup {...props}>
       <SidebarGroupContent>
         <SidebarMenu>
-          {items.map((item) => (
+          {items.map(item => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton asChild tooltip={item.title}>
                 <Link href={`/${lang}${item.url}`}>

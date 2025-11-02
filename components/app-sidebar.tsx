@@ -21,26 +21,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import type { User, CommonDict } from "@/types";
 
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
-  user?: {
-    name?: string;
-    email?: string;
-    avatar?: string;
-  };
-  dict: {
-    dashboard: string;
-    users: string;
-    settings: string;
-    help: string;
-    search: string;
-    signOut: string;
-    theme: {
-      light: string;
-      dark: string;
-      system: string;
-    };
-  };
+  user?: User;
+  dict: CommonDict;
   lang: string;
 };
 
