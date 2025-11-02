@@ -1,5 +1,6 @@
 import "server-only";
 import { betterAuth } from "better-auth";
+import { Pool } from "pg";
 import { DEFAULT_BASE_URL } from "@/constants/app";
 import {
   SESSION_EXPIRY,
@@ -13,6 +14,11 @@ export const auth = betterAuth({
     process.env.NEXT_PUBLIC_BETTER_AUTH_URL ||
     DEFAULT_BASE_URL,
   secret: process.env.BETTER_AUTH_SECRET || "",
+  database: process.env.DATABASE_URL
+    ? new Pool({
+        connectionString: process.env.DATABASE_URL,
+      })
+    : undefined,
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID || "",
