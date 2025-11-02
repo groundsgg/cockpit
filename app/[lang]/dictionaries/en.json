@@ -12,10 +12,17 @@
     "activity": "Activity",
     "overview": "Overview",
     "signOut": "Sign Out",
+    "help": "Help",
+    "search": "Search",
     "locale": {
       "en": "English",
       "de": "German",
       "switchTo": "Switch to"
+    },
+    "theme": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
     }
   },
   "login": {

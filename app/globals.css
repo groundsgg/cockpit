@@ -116,22 +116,6 @@
   * {
     @apply border-border outline-ring/50;
   }
-  *,
-  *::before,
-  *::after {
-    transition-property: background-color, color, border-color, outline-color;
-    transition-timing-function: ease-in-out;
-    transition-duration: 300ms;
-  }
-  html.no-theme-transition *,
-  html.no-theme-transition *::before,
-  html.no-theme-transition *::after,
-  html.no-theme-transition body,
-  html.no-theme-transition html {
-    transition-property: none !important;
-    transition-duration: 0ms !important;
-    transition-timing-function: none !important;
-  }
   body {
     @apply bg-background text-foreground;
   }

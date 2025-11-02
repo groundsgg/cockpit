@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LocaleTransitionHandler } from "@/components/locale-transition-handler";
+import { SidebarWrapper } from "@/components/sidebar-wrapper";
+import { getUser } from "@/lib/dal";
 import { getDictionary } from "./dictionaries";
 import type { Locale } from "./dictionaries";
 
@@ -41,6 +43,9 @@ export default async function RootLayout({
   params: Promise<{ lang: Locale }>;
 }>) {
   const { lang } = await params;
+  const user = await getUser();
+  const dict = await getDictionary(lang);
+
   return (
     <html lang={lang} suppressHydrationWarning>
       <body
@@ -52,7 +57,21 @@ export default async function RootLayout({
           enableSystem
           disableTransitionOnChange={false}
         >
-          {children}
+          <SidebarWrapper
+            user={
+              user
+                ? {
+                    name: user.name,
+                    email: user.email,
+                    avatar: undefined,
+                  }
+                : undefined
+            }
+            dict={dict.common}
+            lang={lang}
+          >
+            {children}
+          </SidebarWrapper>
         </ThemeProvider>
         <LocaleTransitionHandler />
       </body>
