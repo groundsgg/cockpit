@@ -2,14 +2,14 @@ import { LayoutDashboard, Users, Settings, Activity } from "lucide-react";
 import { redirect } from "next/navigation";
 import { verifySession, getUser } from "@/lib/dal";
 import { getDictionary } from "./dictionaries";
-import type { Locale } from "./dictionaries";
+import { validateLocale } from "@/lib/locale";
 
 export default async function Home({
   params,
 }: {
-  params: Promise<{ lang: Locale }>;
+  params: Promise<{ lang: string }>;
 }) {
-  const { lang } = await params;
+  const lang = validateLocale((await params).lang);
   const dict = await getDictionary(lang);
   const session = await verifySession();
 

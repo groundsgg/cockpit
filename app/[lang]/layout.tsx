@@ -6,7 +6,7 @@ import { LocaleTransitionHandler } from "@/components/locale-transition-handler"
 import { SidebarWrapper } from "@/components/sidebar-wrapper";
 import { getUser } from "@/lib/dal";
 import { getDictionary } from "./dictionaries";
-import type { Locale } from "./dictionaries";
+import { validateLocale } from "@/lib/locale";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,9 +25,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: Locale }>;
+  params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
-  const { lang } = await params;
+  const lang = validateLocale((await params).lang);
   const dict = await getDictionary(lang);
   return {
     title: dict.metadata.title,
@@ -40,9 +40,9 @@ export default async function RootLayout({
   params,
 }: Readonly<{
   children: React.ReactNode;
-  params: Promise<{ lang: Locale }>;
+  params: Promise<{ lang: string }>;
 }>) {
-  const { lang } = await params;
+  const lang = validateLocale((await params).lang);
   const user = await getUser();
   const dict = await getDictionary(lang);
 

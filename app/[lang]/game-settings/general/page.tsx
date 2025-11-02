@@ -1,14 +1,14 @@
 import { redirect } from "next/navigation";
 import { verifySession } from "@/lib/dal";
 import { getDictionary } from "../../dictionaries";
-import type { Locale } from "../../dictionaries";
+import { validateLocale } from "@/lib/locale";
 
 export default async function GeneralGameSettingsPage({
   params,
 }: {
-  params: Promise<{ lang: Locale }>;
+  params: Promise<{ lang: string }>;
 }) {
-  const { lang } = await params;
+  const lang = validateLocale((await params).lang);
   const dict = await getDictionary(lang);
   const session = await verifySession();
 
