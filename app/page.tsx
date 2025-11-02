@@ -2,6 +2,7 @@ import { LayoutDashboard, Users, Settings, Activity } from "lucide-react";
 import { redirect } from "next/navigation";
 import { verifySession, getUser } from "@/lib/dal";
 import { AuthButton } from "@/components/auth-button";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default async function Home() {
   const session = await verifySession();
@@ -29,7 +30,10 @@ export default async function Home() {
               </p>
             )}
           </div>
-          <AuthButton />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <AuthButton />
+          </div>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
