@@ -1,0 +1,81 @@
+version: v2beta1
+name: cockpit
+
+vars:
+  DEVSPACE_FLAGS:
+    value: "-n web"
+  DEVSPACE_ENV_FILE: ".env"
+
+pullSecrets:
+  github-registry:
+    registry: ghcr.io
+    username: ${GITHUB_USERNAME}
+    password: ${GITHUB_ACCESS_TOKEN}
+
+deployments:
+  cockpit:
+    namespace: web
+    helm:
+      chart:
+        name: oci://ghcr.io/groundsgg/charts/cockpit:0.1.1
+        username: ${GITHUB_USERNAME}
+        password: ${GITHUB_ACCESS_TOKEN}
+      valuesFiles: ["dev/values.yaml"]
+
+dev:
+  cockpit:
+    namespace: web
+    imageSelector: ghcr.io/groundsgg/cockpit/cockpit:edge
+    devImage: ghcr.io/groundsgg/containers/dev-container-node:v0.1.3
+    sync:
+      - path: ./
+        excludePaths:
+          - devspace_start.sh
+          - node_modules
+          - .git
+          - .devspace
+          - dist
+    persistPaths:
+      - path: /node_modules
+    persistenceOptions:
+      name: ${DEVSPACE_NAME}-cache-pvc
+    patches:
+      - op: remove
+        path: spec.securityContext.runAsNonRoot
+      - op: replace
+        path: spec.securityContext.runAsUser
+        value: 0
+      - op: replace
+        path: spec.securityContext.runAsGroup
+        value: 0
+      - op: remove
+        path: spec.securityContext.readOnlyRootFilesystem
+      - op: remove
+        path: spec.containers.name=cockpit.securityContext.readOnlyRootFilesystem
+      - op: add
+        path: spec.containers.name=cockpit.securityContext
+        value:
+          runAsUser: 0
+          runAsGroup: 0
+      - op: remove
+        path: spec.containers.name=cockpit.resources.limits
+      - op: add
+        path: spec.volumes/-
+        value:
+          name: npm-cache
+          emptyDir: {}
+      - op: add
+        path: spec.containers.name=cockpit.volumeMounts/-
+        value:
+          name: npm-cache
+          mountPath: /root/.npm
+    terminal:
+      command: >-
+        DEVSPACE_NAME=${DEVSPACE_NAME}
+        /app/devspace_start.sh
+    proxyCommands:
+      - command: devspace
+      - command: kubectl
+      - command: helm
+      - command: git
+

@@ -1,0 +1,18 @@
+cockpit:
+  replicaCount: 1
+  
+  image:
+    tag: "edge"
+  
+config:
+  enabled: true
+  values:
+    BETTER_AUTH_URL: "http://cockpit.grounds.services"
+    NEXT_PUBLIC_BETTER_AUTH_URL: "http://cockpit.grounds.services"
+    GOOGLE_CLIENT_ID: "324309530531-6ja5f5hdplokh32unf80jhki3pj1hcq0.apps.googleusercontent.com"
+
+secret:
+  enabled: true
+  values:
+    BETTER_AUTH_SECRET: "G4JDJJH0ZR5G0GJ4VJG863966H87373738"
+    GOOGLE_CLIENT_SECRET: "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"
