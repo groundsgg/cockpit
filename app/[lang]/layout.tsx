@@ -64,6 +64,7 @@ export default async function RootLayout({
                     name: user.name,
                     email: user.email,
                     avatar: undefined,
+                    role: (user as { role?: string }).role,
                   }
                 : undefined
             }

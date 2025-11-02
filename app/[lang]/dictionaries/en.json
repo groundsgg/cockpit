@@ -25,6 +25,10 @@
     "rules": "Rules",
     "events": "Events",
     "adminSettings": "Admin Settings",
+    "roles": {
+      "admin": "Admin",
+      "user": "User"
+    },
     "locale": {
       "en": "English",
       "de": "German",
@@ -130,5 +134,38 @@
   "cockpit": {
     "version": "Version",
     "description": "Administration Dashboard for grounds.gg"
+  },
+  "userManagement": {
+    "title": "User Management",
+    "description": "Manage users, roles, and permissions",
+    "createUser": "Create User",
+    "email": "Email",
+    "name": "Name",
+    "password": "Password",
+    "role": "Role",
+    "actions": "Actions",
+    "changeRole": "Change Role",
+    "deleteUser": "Delete User",
+    "cancel": "Cancel",
+    "save": "Save",
+    "create": "Create",
+    "confirmDelete": "Are you sure you want to delete this user?",
+    "confirmDeleteDescription": "This action cannot be undone.",
+    "userDeleted": "User deleted successfully",
+    "userCreated": "User created successfully",
+    "roleUpdated": "Role updated successfully",
+    "error": "An error occurred",
+    "loading": "Loading...",
+    "noUsers": "No users found",
+    "admin": "Admin",
+    "user": "User",
+    "emailRequired": "Email is required",
+    "passwordRequired": "Password is required",
+    "nameRequired": "Name is required",
+    "invalidEmail": "Invalid email format",
+    "cannotChangeOwnRole": "You cannot change your own role",
+    "cannotDeleteSelf": "You cannot delete yourself",
+    "passwordMinLength": "Password must be at least 8 characters",
+    "createUserDescription": "Create a new user with email and password. Note: Users should preferably log in via SSO."
   }
 }

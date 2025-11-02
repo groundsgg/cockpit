@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { verifySession } from "@/lib/dal";
 import { getDictionary } from "../../dictionaries";
 import { validateLocale } from "@/lib/locale";
+import { UserManagement } from "@/components/user-management";
 
 export default async function AdminSettingsPage({
   params,
@@ -16,6 +17,10 @@ export default async function AdminSettingsPage({
     redirect(`/${lang}/login`);
   }
 
+  if (session.user.role !== "admin") {
+    redirect(`/${lang}`);
+  }
+
   return (
     <>
       <div className="px-4 lg:px-6">
@@ -24,15 +29,13 @@ export default async function AdminSettingsPage({
             {dict.common.adminSettings}
           </h1>
           <p className="text-muted-foreground mt-2">
-            Configure Cockpit administration settings
+            {dict.userManagement.description}
           </p>
         </div>
       </div>
       <div className="px-4 lg:px-6">
         <div className="mt-8 rounded-lg border bg-card p-6">
-          <p className="text-muted-foreground">
-            Cockpit admin settings configuration will be displayed here.
-          </p>
+          <UserManagement dict={{ userManagement: dict.userManagement }} />
         </div>
       </div>
     </>

@@ -332,30 +332,33 @@ export function AppSidebar({
       </SidebarContent>
       {user && (
         <>
-          <SidebarGroup className="mt-auto">
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    asChild
-                    tooltip={dict.adminSettings}
-                    isActive={pathname?.startsWith(`/${lang}/admin/settings`)}
-                  >
-                    <Link href={`/${lang}/admin/settings`}>
-                      <Settings className="size-4 shrink-0" />
-                      <span className="truncate">{dict.adminSettings}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+          {user.role === "admin" && (
+            <SidebarGroup className="mt-auto">
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      tooltip={dict.adminSettings}
+                      isActive={pathname?.startsWith(`/${lang}/admin/settings`)}
+                    >
+                      <Link href={`/${lang}/admin/settings`}>
+                        <Settings className="size-4 shrink-0" />
+                        <span className="truncate">{dict.adminSettings}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )}
           <SidebarFooter>
             <NavUser
               user={user}
               dict={{
                 signOut: dict.signOut,
                 theme: dict.theme,
+                roles: dict.roles,
               }}
               lang={lang}
             />

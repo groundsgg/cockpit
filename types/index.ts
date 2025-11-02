@@ -12,6 +12,7 @@ export type User = {
   name?: string;
   email?: string;
   avatar?: string;
+  role?: string;
 };
 
 /**
@@ -55,6 +56,10 @@ export type CommonDict = {
   rules: string;
   events: string;
   adminSettings: string;
+  roles?: {
+    admin: string;
+    user: string;
+  };
   cockpit?: {
     version: string;
     description: string;
@@ -67,4 +72,8 @@ export type CommonDict = {
 export type NavUserDict = {
   signOut: string;
   theme: ThemeDict;
+  roles?: {
+    admin: string;
+    user: string;
+  };
 };

@@ -168,9 +168,24 @@ export function NavUser({ user, dict, lang }: NavUserProps) {
                 </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">
-                  {user.name || user.email || "User"}
-                </span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="truncate font-medium">
+                    {user.name || user.email || "User"}
+                  </span>
+                  {user.role && (
+                    <span
+                      className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-xs font-medium shrink-0 ${
+                        user.role === "admin"
+                          ? "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+                          : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200"
+                      }`}
+                    >
+                      {user.role === "admin"
+                        ? dict.roles?.admin || "Admin"
+                        : dict.roles?.user || "User"}
+                    </span>
+                  )}
+                </div>
                 {user.email && user.name && (
                   <span className="text-muted-foreground truncate text-xs">
                     {user.email}
@@ -200,9 +215,24 @@ export function NavUser({ user, dict, lang }: NavUserProps) {
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">
-                    {user.name || user.email || "User"}
-                  </span>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="truncate font-medium">
+                      {user.name || user.email || "User"}
+                    </span>
+                    {user.role && (
+                      <span
+                        className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-xs font-medium shrink-0 ${
+                          user.role === "admin"
+                            ? "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+                            : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200"
+                        }`}
+                      >
+                        {user.role === "admin"
+                          ? dict.roles?.admin || "Admin"
+                          : dict.roles?.user || "User"}
+                      </span>
+                    )}
+                  </div>
                   {user.email && user.name && (
                     <span className="text-muted-foreground truncate text-xs">
                       {user.email}

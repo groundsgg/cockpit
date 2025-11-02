@@ -25,6 +25,10 @@
     "rules": "Regeln",
     "events": "Ereignisse",
     "adminSettings": "Admin-Einstellungen",
+    "roles": {
+      "admin": "Administrator",
+      "user": "Benutzer"
+    },
     "locale": {
       "en": "Englisch",
       "de": "Deutsch",
@@ -130,5 +134,38 @@
   "cockpit": {
     "version": "Version",
     "description": "Administrations-Dashboard für grounds.gg"
+  },
+  "userManagement": {
+    "title": "Benutzerverwaltung",
+    "description": "Benutzer, Rollen und Berechtigungen verwalten",
+    "createUser": "Benutzer erstellen",
+    "email": "E-Mail",
+    "name": "Name",
+    "password": "Passwort",
+    "role": "Rolle",
+    "actions": "Aktionen",
+    "changeRole": "Rolle ändern",
+    "deleteUser": "Benutzer löschen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "create": "Erstellen",
+    "confirmDelete": "Möchten Sie diesen Benutzer wirklich löschen?",
+    "confirmDeleteDescription": "Diese Aktion kann nicht rückgängig gemacht werden.",
+    "userDeleted": "Benutzer erfolgreich gelöscht",
+    "userCreated": "Benutzer erfolgreich erstellt",
+    "roleUpdated": "Rolle erfolgreich aktualisiert",
+    "error": "Ein Fehler ist aufgetreten",
+    "loading": "Lädt...",
+    "noUsers": "Keine Benutzer gefunden",
+    "admin": "Administrator",
+    "user": "Benutzer",
+    "emailRequired": "E-Mail ist erforderlich",
+    "passwordRequired": "Passwort ist erforderlich",
+    "nameRequired": "Name ist erforderlich",
+    "invalidEmail": "Ungültiges E-Mail-Format",
+    "cannotChangeOwnRole": "Sie können Ihre eigene Rolle nicht ändern",
+    "cannotDeleteSelf": "Sie können sich nicht selbst löschen",
+    "passwordMinLength": "Passwort muss mindestens 8 Zeichen lang sein",
+    "createUserDescription": "Erstellen Sie einen neuen Benutzer mit E-Mail und Passwort. Hinweis: Benutzer sollten sich vorzugsweise über SSO anmelden."
   }
 }
