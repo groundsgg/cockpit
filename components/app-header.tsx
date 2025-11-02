@@ -1,8 +1,17 @@
 "use client";
 
+import * as React from "react";
 import { usePathname } from "next/navigation";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import type { CommonDict } from "@/types";
 
 type AppHeaderProps = {
@@ -138,22 +147,33 @@ export function AppHeader({ dict, fullDict, lang }: AppHeaderProps) {
           orientation="vertical"
           className="mx-2 data-[orientation=vertical]:h-4"
         />
-        <nav className="flex items-center gap-2" aria-label="Breadcrumb">
-          {breadcrumbs.map((crumb, index) => (
-            <div key={index} className="flex items-center gap-2">
-              {index > 0 && <span className="text-muted-foreground">/</span>}
-              <span
-                className={
-                  index === breadcrumbs.length - 1
-                    ? "text-base font-semibold"
-                    : "text-base font-normal text-muted-foreground"
-                }
-              >
-                {crumb.label}
-              </span>
-            </div>
-          ))}
-        </nav>
+        <Breadcrumb>
+          <BreadcrumbList>
+            {breadcrumbs.map((crumb, index) => (
+              <React.Fragment key={index}>
+                {index > 0 && <BreadcrumbSeparator />}
+                <BreadcrumbItem>
+                  {index === breadcrumbs.length - 1 ? (
+                    <BreadcrumbPage className="text-base font-semibold">
+                      {crumb.label}
+                    </BreadcrumbPage>
+                  ) : crumb.href ? (
+                    <BreadcrumbLink
+                      href={crumb.href}
+                      className="text-base font-normal"
+                    >
+                      {crumb.label}
+                    </BreadcrumbLink>
+                  ) : (
+                    <span className="text-base font-normal text-muted-foreground">
+                      {crumb.label}
+                    </span>
+                  )}
+                </BreadcrumbItem>
+              </React.Fragment>
+            ))}
+          </BreadcrumbList>
+        </Breadcrumb>
       </div>
     </header>
   );
