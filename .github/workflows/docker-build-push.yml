@@ -74,7 +74,6 @@ jobs:
           images: ghcr.io/${{ github.repository }}/cockpit
           tags: |
             type=raw,value=${{ needs.determine-tags.outputs.tags }}
-            type=sha,prefix=sha-
 
       - name: 🔨 Build and push image
         uses: docker/build-push-action@v6
