@@ -1,0 +1,10 @@
+{
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "cockpit",
+      "changelog-path": "CHANGELOG.md",
+      "version-file": "package.json"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+version: 2
+updates:
+  # pnpm Monorepo
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 10
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      eslint-stack:
+        patterns: ["eslint*", "@typescript-eslint/*"]
+        update-types: ["minor", "patch"]
+      nestjs:
+        patterns: ["@nestjs/*"]
+        update-types: ["minor", "patch"]
+      types:
+        patterns: ["@types/*"]
+        update-types: ["minor", "patch"]
+
+  # GitHub Actions (directory immer "/")
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    groups:
+      actions-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # Dockerfiles je Service
+  - package-ecosystem: "docker"
+    directory: "/apps/player"
+    schedule:
+      interval: "daily"
+  - package-ecosystem: "docker"
+    directory: "/apps/server"
+    schedule:
+      interval: "daily"
