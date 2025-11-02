@@ -1,30 +1,96 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cockpit Dashboard
 
-## Getting Started
+Administration Dashboard für [grounds.gg](https://grounds.gg).
 
-First, run the development server:
+## Übersicht
+
+Cockpit ist ein modernes Web-Dashboard zur Administration von grounds.gg, gebaut mit Next.js 16, TypeScript und Tailwind CSS.
+
+## Tech Stack
+
+- **Framework**: Next.js 16.0.1
+- **Language**: TypeScript 5.9.3
+- **Styling**: Tailwind CSS 4.1.16
+- **UI Components**: shadcn/ui (mit class-variance-authority, clsx, tailwind-merge)
+- **Icons**: lucide-react
+- **Package Manager**: pnpm 10.20.0
+
+## Voraussetzungen
+
+- Node.js 24.10.0 oder höher
+- pnpm 10.20.0
+
+## Installation
 
 ```bash
+# Dependencies installieren
+pnpm install
+```
+
+## Entwicklung
+
+```bash
+# Development Server starten
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Die Anwendung ist dann unter [http://localhost:3000](http://localhost:3000) erreichbar.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Verfügbare Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `pnpm dev` - Startet den Development Server
+- `pnpm build` - Erstellt eine Production Build
+- `pnpm start` - Startet den Production Server
+- `pnpm lint` - Führt ESLint aus
+- `pnpm type-check` - Führt TypeScript Type Checking aus
+- `pnpm format` - Formatiert Code mit Prettier
+- `pnpm format:check` - Prüft Code-Formatierung ohne Änderungen
 
-## Learn More
+## Code Quality
 
-To learn more about Next.js, take a look at the following resources:
+Das Projekt verwendet mehrere Tools zur Sicherstellung der Code-Qualität:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **ESLint** - Linting mit Next.js Config
+- **Prettier** - Code Formatierung
+- **TypeScript** - Type Safety
+- **Husky** - Git Hooks
+- **lint-staged** - Pre-commit Checks
+- **Commitlint** - Commit Message Validation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## CI/CD
 
-## Deploy on Vercel
+Die CI Pipeline führt automatisch folgende Checks aus:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Linting (ESLint)
+- Format Check (Prettier)
+- Type Check (TypeScript)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Docker
+
+Das Projekt kann mit Docker gebaut und ausgeführt werden:
+
+```bash
+# Build
+docker build -t cockpit .
+
+# Run
+docker run -p 3000:3000 cockpit
+```
+
+Das Dockerfile verwendet Multi-stage Builds für optimierte Image-Größe und Production-ready Deployment.
+
+## Projektstruktur
+
+```
+cockpit/
+├── app/              # Next.js App Router
+├── lib/              # Utilities und Helpers
+├── public/           # Statische Assets
+├── .github/          # GitHub Workflows
+├── .husky/           # Git Hooks
+└── components.json   # shadcn/ui Konfiguration
+```
+
+## License
+
+Private Projekt - grounds.gg

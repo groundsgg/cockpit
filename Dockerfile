@@ -2,7 +2,7 @@
 FROM node:24.10.0-alpine AS base
 
 # Install pnpm with specific version
-RUN npm install -g pnpm@10.18.3
+RUN npm install -g pnpm@10.20.0
 
 # Set working directory
 WORKDIR /app
