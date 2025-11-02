@@ -41,6 +41,24 @@ import type { User, CommonDict, NavItem } from "@/types";
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
   user?: User;
   dict: CommonDict;
+  fullDict?: {
+    activity?: { title: string };
+    support?: {
+      tickets?: { title: string };
+      banSuspension?: { title: string };
+      otherTools?: { title: string };
+      userLookup?: { title: string };
+      auditLog?: { title: string };
+      systemHealth?: { title: string };
+      reportManager?: { title: string };
+    };
+    gameSettings?: {
+      general?: { title: string };
+      gameModes?: { title: string };
+      rules?: { title: string };
+      events?: { title: string };
+    };
+  };
   lang: string;
 };
 
@@ -214,7 +232,13 @@ function SupportSection({
   );
 }
 
-export function AppSidebar({ user, dict, lang, ...props }: AppSidebarProps) {
+export function AppSidebar({
+  user,
+  dict,
+  fullDict,
+  lang,
+  ...props
+}: AppSidebarProps) {
   const pathname = usePathname();
   const generalItems: NavItem[] = [
     {
@@ -278,7 +302,25 @@ export function AppSidebar({ user, dict, lang, ...props }: AppSidebarProps) {
         <SidebarGroup>
           <SidebarGroupLabel>{dict.support}</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SupportSection dict={dict as any} lang={lang} />
+            <SupportSection
+              dict={
+                {
+                  ...dict,
+                  support: fullDict?.support,
+                } as CommonDict & {
+                  support?: {
+                    tickets?: { title: string };
+                    banSuspension?: { title: string };
+                    otherTools?: { title: string };
+                    userLookup?: { title: string };
+                    auditLog?: { title: string };
+                    systemHealth?: { title: string };
+                    reportManager?: { title: string };
+                  };
+                }
+              }
+              lang={lang}
+            />
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>

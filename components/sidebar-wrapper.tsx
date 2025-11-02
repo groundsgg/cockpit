@@ -48,7 +48,13 @@ export function SidebarWrapper({
         } as React.CSSProperties
       }
     >
-      <AppSidebar user={user} dict={dict} lang={lang} variant="inset" />
+      <AppSidebar
+        user={user}
+        dict={dict}
+        fullDict={fullDict}
+        lang={lang}
+        variant="inset"
+      />
       <SidebarInset>
         <AppHeader dict={dict} fullDict={fullDict} lang={lang} />
         <div className="flex flex-1 flex-col">
