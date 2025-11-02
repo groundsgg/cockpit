@@ -41,7 +41,16 @@
     "subtitle": "Sign in with your Google account",
     "button": "Sign in with Google",
     "dashboardTitle": "Cockpit Dashboard",
-    "administrationSubtitle": "Administration for grounds.gg"
+    "administrationSubtitle": "Administration for grounds.gg",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "signInButton": "Sign In",
+    "signInWithEmail": "Sign in with Email",
+    "signInWithGoogle": "Or continue with",
+    "emailRequired": "Email is required",
+    "passwordRequired": "Password is required",
+    "invalidCredentials": "Invalid email or password",
+    "error": "An error occurred. Please try again."
   },
   "home": {
     "title": "Cockpit Dashboard",
