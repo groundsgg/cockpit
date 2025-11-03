@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Plus, Trash2, MoreVertical, Loader2 } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Plus, Trash2, MoreVertical, Loader2, Check, X } from "lucide-react";
 import { authClient, useSession } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +37,7 @@ type User = {
   name: string | null;
   role: string;
   emailVerified: boolean;
+  approved: boolean;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -75,6 +76,21 @@ type UserManagementProps = {
       cannotDeleteSelf: string;
       passwordMinLength: string;
       createUserDescription: string;
+      pendingApproval: string;
+      pendingApprovalUsers: string;
+      noPendingUsers: string;
+      approveUser: string;
+      rejectUser: string;
+      confirmApprove: string;
+      confirmApproveDescription: string;
+      confirmReject: string;
+      confirmRejectDescription: string;
+      userApproved: string;
+      userRejected: string;
+      status: string;
+      approved: string;
+      allUsers: string;
+      filterByStatus: string;
     };
   };
 };
@@ -91,6 +107,11 @@ export function UserManagement({ dict }: UserManagementProps) {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
+  const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false);
+  const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
+  const [userToApprove, setUserToApprove] = useState<User | null>(null);
+  const [userToReject, setUserToReject] = useState<User | null>(null);
+  const [statusFilter, setStatusFilter] = useState<"all" | "pending">("all");
 
   const [createFormData, setCreateFormData] = useState({
     email: "",
@@ -104,26 +125,34 @@ export function UserManagement({ dict }: UserManagementProps) {
 
   const [isChangingRole, setIsChangingRole] = useState(false);
 
-  const loadUsers = async () => {
+  const loadUsers = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const result = await authClient.admin.listUsers();
+      const result = await authClient.admin.listUsers({
+        query: {
+          limit: 1000,
+        },
+      });
       if (result.error) {
         setError(result.error.message || dict.userManagement.error);
       } else if (result.data) {
-        setUsers(result.data.users || []);
+        const usersWithApproval = (result.data.users || []).map((user: any) => ({
+          ...user,
+          approved: user.approved ?? true,
+        }));
+        setUsers(usersWithApproval);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : dict.userManagement.error);
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [dict.userManagement.error]);
 
   useEffect(() => {
     loadUsers();
-  }, []);
+  }, [loadUsers]);
 
   useEffect(() => {
     if (successMessage) {
@@ -239,6 +268,57 @@ export function UserManagement({ dict }: UserManagementProps) {
     }
   };
 
+  const handleApproveUser = async () => {
+    if (!userToApprove) return;
+
+    try {
+      const response = await fetch("/api/admin/approve-user", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ userId: userToApprove.id }),
+      });
+
+      if (!response.ok) {
+        setError(dict.userManagement.error);
+      } else {
+        setSuccessMessage(dict.userManagement.userApproved);
+        setIsApproveDialogOpen(false);
+        setUserToApprove(null);
+        await loadUsers();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : dict.userManagement.error);
+    }
+  };
+
+  const handleRejectUser = async () => {
+    if (!userToReject) return;
+
+    try {
+      const result = await authClient.admin.removeUser({
+        userId: userToReject.id,
+      });
+
+      if (result.error) {
+        setError(result.error.message || dict.userManagement.error);
+      } else {
+        setSuccessMessage(dict.userManagement.userRejected);
+        setIsRejectDialogOpen(false);
+        setUserToReject(null);
+        await loadUsers();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : dict.userManagement.error);
+    }
+  };
+
+  const filteredUsers =
+    statusFilter === "pending"
+      ? users.filter((user) => !user.approved)
+      : users;
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -250,10 +330,30 @@ export function UserManagement({ dict }: UserManagementProps) {
             {dict.userManagement.description}
           </p>
         </div>
-        <Button onClick={() => setIsCreateDialogOpen(true)}>
-          <Plus className="size-4" />
-          {dict.userManagement.createUser}
-        </Button>
+        <div className="flex gap-2">
+          <Select
+            value={statusFilter}
+            onValueChange={(value) =>
+              setStatusFilter(value as "all" | "pending")
+            }
+          >
+            <SelectTrigger className="w-[180px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">
+                {dict.userManagement.allUsers}
+              </SelectItem>
+              <SelectItem value="pending">
+                {dict.userManagement.pendingApprovalUsers}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <Button onClick={() => setIsCreateDialogOpen(true)}>
+            <Plus className="size-4" />
+            {dict.userManagement.createUser}
+          </Button>
+        </div>
       </div>
 
       {error && (
@@ -276,9 +376,11 @@ export function UserManagement({ dict }: UserManagementProps) {
               {dict.userManagement.loading}
             </span>
           </div>
-        ) : users.length === 0 ? (
+        ) : filteredUsers.length === 0 ? (
           <div className="p-8 text-center text-muted-foreground">
-            {dict.userManagement.noUsers}
+            {statusFilter === "pending"
+              ? dict.userManagement.noPendingUsers
+              : dict.userManagement.noUsers}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -295,12 +397,15 @@ export function UserManagement({ dict }: UserManagementProps) {
                     {dict.userManagement.role}
                   </th>
                   <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                    {dict.userManagement.status}
+                  </th>
+                  <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
                     {dict.userManagement.actions}
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {users.map((user) => (
+                {filteredUsers.map((user) => (
                   <tr
                     key={user.id}
                     className="border-b transition-colors hover:bg-muted/50"
@@ -321,6 +426,19 @@ export function UserManagement({ dict }: UserManagementProps) {
                       </span>
                     </td>
                     <td className="p-4 align-middle">
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          user.approved
+                            ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                            : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+                        }`}
+                      >
+                        {user.approved
+                          ? dict.userManagement.approved
+                          : dict.userManagement.pendingApproval}
+                      </span>
+                    </td>
+                    <td className="p-4 align-middle">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="ghost" size="icon">
@@ -328,6 +446,31 @@ export function UserManagement({ dict }: UserManagementProps) {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
+                          {!user.approved && (
+                            <>
+                              <DropdownMenuItem
+                                onSelect={(e) => {
+                                  e.preventDefault();
+                                  setUserToApprove(user);
+                                  setIsApproveDialogOpen(true);
+                                }}
+                              >
+                                <Check className="mr-2 size-4" />
+                                {dict.userManagement.approveUser}
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onSelect={(e) => {
+                                  e.preventDefault();
+                                  setUserToReject(user);
+                                  setIsRejectDialogOpen(true);
+                                }}
+                                variant="destructive"
+                              >
+                                <X className="mr-2 size-4" />
+                                {dict.userManagement.rejectUser}
+                              </DropdownMenuItem>
+                            </>
+                          )}
                           <DropdownMenuSub>
                             <DropdownMenuSubTrigger
                               disabled={
@@ -534,6 +677,84 @@ export function UserManagement({ dict }: UserManagementProps) {
             </Button>
             <Button variant="destructive" onClick={handleDeleteUser}>
               {dict.userManagement.deleteUser}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isApproveDialogOpen} onOpenChange={setIsApproveDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{dict.userManagement.approveUser}</DialogTitle>
+            <DialogDescription>
+              {dict.userManagement.confirmApprove}
+              <br />
+              {dict.userManagement.confirmApproveDescription}
+            </DialogDescription>
+          </DialogHeader>
+          {userToApprove && (
+            <div className="py-4">
+              <p className="text-sm">
+                <strong>{dict.userManagement.email}:</strong>{" "}
+                {userToApprove.email}
+              </p>
+              <p className="text-sm">
+                <strong>{dict.userManagement.name}:</strong>{" "}
+                {userToApprove.name || "-"}
+              </p>
+            </div>
+          )}
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsApproveDialogOpen(false);
+                setUserToApprove(null);
+              }}
+            >
+              {dict.userManagement.cancel}
+            </Button>
+            <Button onClick={handleApproveUser}>
+              {dict.userManagement.approveUser}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isRejectDialogOpen} onOpenChange={setIsRejectDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{dict.userManagement.rejectUser}</DialogTitle>
+            <DialogDescription>
+              {dict.userManagement.confirmReject}
+              <br />
+              {dict.userManagement.confirmRejectDescription}
+            </DialogDescription>
+          </DialogHeader>
+          {userToReject && (
+            <div className="py-4">
+              <p className="text-sm">
+                <strong>{dict.userManagement.email}:</strong>{" "}
+                {userToReject.email}
+              </p>
+              <p className="text-sm">
+                <strong>{dict.userManagement.name}:</strong>{" "}
+                {userToReject.name || "-"}
+              </p>
+            </div>
+          )}
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsRejectDialogOpen(false);
+                setUserToReject(null);
+              }}
+            >
+              {dict.userManagement.cancel}
+            </Button>
+            <Button variant="destructive" onClick={handleRejectUser}>
+              {dict.userManagement.rejectUser}
             </Button>
           </DialogFooter>
         </DialogContent>

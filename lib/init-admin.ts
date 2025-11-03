@@ -84,6 +84,7 @@ export async function initializeDefaultAdmin(): Promise<void> {
         email: adminEmail,
         name: adminName,
         emailVerified: true,
+        approved: true,
       },
     });
 

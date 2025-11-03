@@ -54,6 +54,15 @@ export const auth = betterAuth({
         connectionString: process.env.DATABASE_URL,
       })
     : undefined,
+  user: {
+    additionalFields: {
+      approved: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
     disableSignUp: true,
@@ -94,6 +103,7 @@ export const auth = betterAuth({
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID || "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+      enabled: !!process.env.GOOGLE_CLIENT_ID && !!process.env.GOOGLE_CLIENT_SECRET,
     },
   },
   session: {
@@ -105,4 +115,31 @@ export const auth = betterAuth({
     },
   },
   plugins: [admin({ defaultRole: "user" })],
+  onSignIn: async ({ user, account }: { user: any; account: any }) => {
+    // Check if this is an SSO/social login
+    const isSSOLogin = account?.providerId && account.providerId !== "credential";
+    if (isSSOLogin && user.approved === false) {
+      // Block login for unapproved SSO users
+      throw new Error("PENDING_APPROVAL");
+    }
+  },
+  onCreate: async ({ user, account }: { user: any; account: any }) => {
+    // Auto-approve users created via email/password (admin-created users)
+    const isEmailPasswordUser = account?.providerId === "credential";
+    if (isEmailPasswordUser) {
+      return {
+        user: {
+          ...user,
+          approved: true,
+        },
+      };
+    }
+    // SSO users start as unapproved
+    return {
+      user: {
+        ...user,
+        approved: false,
+      },
+    };
+  },
 });

@@ -54,7 +54,8 @@
     "emailRequired": "Email is required",
     "passwordRequired": "Password is required",
     "invalidCredentials": "Invalid email or password",
-    "error": "An error occurred. Please try again."
+    "error": "An error occurred. Please try again.",
+    "pendingApproval": "Your account is pending approval. An administrator will review your request shortly."
   },
   "home": {
     "title": "Cockpit Dashboard",
@@ -166,6 +167,21 @@
     "cannotChangeOwnRole": "You cannot change your own role",
     "cannotDeleteSelf": "You cannot delete yourself",
     "passwordMinLength": "Password must be at least 8 characters",
-    "createUserDescription": "Create a new user with email and password. Note: Users should preferably log in via SSO."
+    "createUserDescription": "Create a new user with email and password. Note: Users should preferably log in via SSO.",
+    "pendingApproval": "Pending Approval",
+    "pendingApprovalUsers": "Pending Approval Users",
+    "noPendingUsers": "No users pending approval",
+    "approveUser": "Approve User",
+    "rejectUser": "Reject User",
+    "confirmApprove": "Are you sure you want to approve this user?",
+    "confirmApproveDescription": "The user will be able to log in after approval.",
+    "confirmReject": "Are you sure you want to reject this user?",
+    "confirmRejectDescription": "The user will be deleted and must register again if needed.",
+    "userApproved": "User approved successfully",
+    "userRejected": "User rejected successfully",
+    "status": "Status",
+    "approved": "Approved",
+    "allUsers": "All Users",
+    "filterByStatus": "Filter by Status"
   }
 }

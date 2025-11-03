@@ -54,7 +54,8 @@
     "emailRequired": "E-Mail ist erforderlich",
     "passwordRequired": "Passwort ist erforderlich",
     "invalidCredentials": "Ungültige E-Mail oder Passwort",
-    "error": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+    "error": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+    "pendingApproval": "Ihr Konto wartet auf Genehmigung. Ein Administrator wird Ihre Anfrage in Kürze überprüfen."
   },
   "home": {
     "title": "Cockpit Dashboard",
@@ -166,6 +167,21 @@
     "cannotChangeOwnRole": "Sie können Ihre eigene Rolle nicht ändern",
     "cannotDeleteSelf": "Sie können sich nicht selbst löschen",
     "passwordMinLength": "Passwort muss mindestens 8 Zeichen lang sein",
-    "createUserDescription": "Erstellen Sie einen neuen Benutzer mit E-Mail und Passwort. Hinweis: Benutzer sollten sich vorzugsweise über SSO anmelden."
+    "createUserDescription": "Erstellen Sie einen neuen Benutzer mit E-Mail und Passwort. Hinweis: Benutzer sollten sich vorzugsweise über SSO anmelden.",
+    "pendingApproval": "Genehmigung ausstehend",
+    "pendingApprovalUsers": "Benutzer mit ausstehender Genehmigung",
+    "noPendingUsers": "Keine Benutzer mit ausstehender Genehmigung",
+    "approveUser": "Benutzer genehmigen",
+    "rejectUser": "Benutzer ablehnen",
+    "confirmApprove": "Möchten Sie diesen Benutzer wirklich genehmigen?",
+    "confirmApproveDescription": "Der Benutzer kann sich nach der Genehmigung anmelden.",
+    "confirmReject": "Möchten Sie diesen Benutzer wirklich ablehnen?",
+    "confirmRejectDescription": "Der Benutzer wird gelöscht und muss sich bei Bedarf erneut registrieren.",
+    "userApproved": "Benutzer erfolgreich genehmigt",
+    "userRejected": "Benutzer erfolgreich abgelehnt",
+    "status": "Status",
+    "approved": "Genehmigt",
+    "allUsers": "Alle Benutzer",
+    "filterByStatus": "Nach Status filtern"
   }
 }

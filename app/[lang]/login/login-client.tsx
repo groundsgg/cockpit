@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { authClient } from "@/lib/auth-client";
 import { LogIn } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LocaleToggle } from "@/components/locale-toggle";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 type LoginDict = {
   title: string;
@@ -22,14 +22,23 @@ type LoginDict = {
   passwordRequired: string;
   invalidCredentials: string;
   error: string;
+  pendingApproval: string;
 };
 
 export function LoginPageClient({ dict }: { dict: LoginDict }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const errorParam = searchParams.get("error");
+    if (errorParam?.includes("PENDING_APPROVAL")) {
+      setError(dict.pendingApproval);
+    }
+  }, [searchParams, dict.pendingApproval]);
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,7 +52,11 @@ export function LoginPageClient({ dict }: { dict: LoginDict }) {
       });
 
       if (result.error) {
-        setError(result.error.message || dict.invalidCredentials);
+        if (result.error.message?.includes("PENDING_APPROVAL")) {
+          setError(dict.pendingApproval);
+        } else {
+          setError(result.error.message || dict.invalidCredentials);
+        }
       } else {
         // Redirect to home page on success
         const lang = window.location.pathname.split("/")[1] || "en";
@@ -58,9 +71,19 @@ export function LoginPageClient({ dict }: { dict: LoginDict }) {
   };
 
   const handleGoogleSignIn = async () => {
-    await authClient.signIn.social({
-      provider: "google",
-    });
+    setError(null);
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: window.location.href,
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message?.includes("PENDING_APPROVAL")) {
+        setError(dict.pendingApproval);
+      } else {
+        setError(dict.error);
+      }
+    }
   };
 
   return (
