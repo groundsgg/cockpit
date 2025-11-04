@@ -299,30 +299,32 @@ export function AppSidebar({
             <NavSection items={generalItems} lang={lang} />
           </SidebarGroupContent>
         </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>{dict.support}</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SupportSection
-              dict={
-                {
-                  ...dict,
-                  support: fullDict?.support,
-                } as CommonDict & {
-                  support?: {
-                    tickets?: { title: string };
-                    banSuspension?: { title: string };
-                    otherTools?: { title: string };
-                    userLookup?: { title: string };
-                    auditLog?: { title: string };
-                    systemHealth?: { title: string };
-                    reportManager?: { title: string };
-                  };
+        {(user?.role === "supporter" || user?.role === "admin") && (
+          <SidebarGroup>
+            <SidebarGroupLabel>{dict.support}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SupportSection
+                dict={
+                  {
+                    ...dict,
+                    support: fullDict?.support,
+                  } as CommonDict & {
+                    support?: {
+                      tickets?: { title: string };
+                      banSuspension?: { title: string };
+                      otherTools?: { title: string };
+                      userLookup?: { title: string };
+                      auditLog?: { title: string };
+                      systemHealth?: { title: string };
+                      reportManager?: { title: string };
+                    };
+                  }
                 }
-              }
-              lang={lang}
-            />
-          </SidebarGroupContent>
-        </SidebarGroup>
+                lang={lang}
+              />
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
         <SidebarGroup>
           <SidebarGroupLabel>{dict.gameSettings}</SidebarGroupLabel>
           <SidebarGroupContent>

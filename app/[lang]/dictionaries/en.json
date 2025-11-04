@@ -27,7 +27,8 @@
     "adminSettings": "Admin Settings",
     "roles": {
       "admin": "Admin",
-      "user": "User"
+      "user": "User",
+      "guest": "Guest"
     },
     "locale": {
       "en": "English",
@@ -45,12 +46,13 @@
     "subtitle": "Sign in with your Google account",
     "button": "Sign in with Google",
     "dashboardTitle": "Cockpit Dashboard",
-    "administrationSubtitle": "Administration for grounds.gg",
+    "administrationSubtitle": "Administration Dashboard for grounds.gg",
     "emailLabel": "Email",
     "passwordLabel": "Password",
     "signInButton": "Sign In",
     "signInWithEmail": "Sign in with Email",
     "signInWithGoogle": "Or continue with",
+    "signInWithOidc": "Sign in with your Grounds Identity",
     "emailRequired": "Email is required",
     "passwordRequired": "Password is required",
     "invalidCredentials": "Invalid email or password",
@@ -135,6 +137,10 @@
     "version": "Version",
     "description": "Administration Dashboard for grounds.gg"
   },
+  "access": {
+    "restricted": "Access Restricted",
+    "guestMessage": "You are logged in as a guest. Please contact an administrator to get access."
+  },
   "userManagement": {
     "title": "User Management",
     "description": "Manage users, roles, and permissions",
@@ -159,6 +165,7 @@
     "noUsers": "No users found",
     "admin": "Admin",
     "user": "User",
+    "guest": "Guest",
     "emailRequired": "Email is required",
     "passwordRequired": "Password is required",
     "nameRequired": "Name is required",

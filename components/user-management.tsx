@@ -282,7 +282,7 @@ export function UserManagement({ dict }: UserManagementProps) {
 
   const handleRoleChange = async (
     userId: string,
-    newRole: "admin" | "user"
+    newRole: "admin" | "user" | "guest"
   ) => {
     if (userId === currentUserId) {
       setError(dict.userManagement.cannotChangeOwnRole);
@@ -548,12 +548,16 @@ export function UserManagement({ dict }: UserManagementProps) {
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
                           user.role === "admin"
                             ? "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-                            : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200"
+                            : user.role === "guest"
+                              ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+                              : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200"
                         }`}
                       >
                         {user.role === "admin"
                           ? dict.userManagement.admin
-                          : dict.userManagement.user}
+                          : user.role === "guest"
+                            ? dict.userManagement.guest
+                            : dict.userManagement.user}
                       </span>
                     </td>
                     <td className="p-4 align-middle">
@@ -621,6 +625,27 @@ export function UserManagement({ dict }: UserManagementProps) {
                                 }
                               >
                                 {dict.userManagement.user}
+                              </DropdownMenuCheckboxItem>
+                              <DropdownMenuCheckboxItem
+                                checked={user.role === "guest"}
+                                onSelect={(e) => {
+                                  e.preventDefault();
+                                  if (user.role !== "guest") {
+                                    handleRoleChange(user.id, "guest");
+                                  }
+                                }}
+                                disabled={
+                                  user.id === currentUserId ||
+                                  isChangingRole ||
+                                  user.authMethod === "oidc"
+                                }
+                                title={
+                                  user.authMethod === "oidc"
+                                    ? dict.userManagement.roleManagedByClaims
+                                    : undefined
+                                }
+                              >
+                                {dict.userManagement.guest}
                               </DropdownMenuCheckboxItem>
                             </DropdownMenuSubContent>
                           </DropdownMenuSub>

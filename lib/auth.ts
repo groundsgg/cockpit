@@ -1,6 +1,7 @@
 // import "server-only";
 import { betterAuth } from "better-auth";
 import { admin } from "better-auth/plugins";
+import { genericOAuth } from "better-auth/plugins";
 import { Pool } from "pg";
 import { scrypt, randomBytes } from "crypto";
 import { promisify } from "util";
@@ -41,6 +42,102 @@ export async function verifyPassword({
   const salt = Buffer.from(saltHex, "hex");
   const buf = (await scryptAsync(password, salt, 64)) as Buffer;
   return buf.toString("hex") === hashHex;
+}
+
+/**
+ * Extract value from nested object using dot notation path
+ */
+function getNestedValue(obj: any, path: string): any {
+  return path.split(".").reduce((current, key) => current?.[key], obj);
+}
+
+/**
+ * Extract roles from OIDC token/profile
+ */
+function extractRolesFromToken(profile: any, rolesClaim: string): string[] {
+  const roles = getNestedValue(profile, rolesClaim);
+  if (Array.isArray(roles)) {
+    return roles.filter((r) => typeof r === "string");
+  }
+  if (typeof roles === "string") {
+    return [roles];
+  }
+  return [];
+}
+
+/**
+ * Map OIDC role to cockpit role
+ */
+function mapOidcRoleToCockpitRole(
+  oidcRole: string,
+  roleMapping: Record<string, string>
+): string {
+  const normalizedOidcRole = oidcRole.toLowerCase();
+  const normalizedMapping: Record<string, string> = {};
+  for (const [key, value] of Object.entries(roleMapping)) {
+    normalizedMapping[key.toLowerCase()] = value;
+  }
+  return (
+    normalizedMapping[normalizedOidcRole] ||
+    normalizedMapping[oidcRole] ||
+    oidcRole.toLowerCase()
+  );
+}
+
+/**
+ * Determine cockpit role from OIDC token
+ * OIDC users always get roles from token - never defaults to "guest"
+ * Prioritizes admin role if present, otherwise uses first valid role or defaults to "user"
+ */
+function determineCockpitRole(
+  oidcRoles: string[],
+  roleMapping: Record<string, string>
+): string {
+  if (oidcRoles.length === 0) {
+    return "user";
+  }
+  const mappedRoles = oidcRoles.map((role) =>
+    mapOidcRoleToCockpitRole(role, roleMapping)
+  );
+  if (mappedRoles.includes("admin")) {
+    return "admin";
+  }
+  if (mappedRoles.includes("user")) {
+    return "user";
+  }
+  return mappedRoles[0] || "user";
+}
+
+/**
+ * Get OIDC configuration from environment variables
+ */
+function getOidcConfig() {
+  const providerId = process.env.OIDC_PROVIDER_ID;
+  const clientId = process.env.OIDC_CLIENT_ID;
+  const clientSecret = process.env.OIDC_CLIENT_SECRET;
+  if (!providerId || !clientId || !clientSecret) {
+    return null;
+  }
+  const discoveryUrl = process.env.OIDC_DISCOVERY_URL;
+  const scopes = process.env.OIDC_SCOPES?.split(",").map((s) => s.trim()) || [
+    "openid",
+    "profile",
+    "email",
+  ];
+  const rolesClaim = process.env.OIDC_ROLES_CLAIM || "roles";
+  const roleMappingJson = process.env.OIDC_ROLE_MAPPING;
+  const roleMapping: Record<string, string> = roleMappingJson
+    ? JSON.parse(roleMappingJson)
+    : {};
+  return {
+    providerId,
+    clientId,
+    clientSecret,
+    discoveryUrl,
+    scopes,
+    rolesClaim,
+    roleMapping,
+  };
 }
 
 export const auth = betterAuth({
@@ -104,5 +201,40 @@ export const auth = betterAuth({
       maxAge: COOKIE_CACHE_MAX_AGE,
     },
   },
-  plugins: [admin({ defaultRole: "user" })],
+  plugins: [
+    admin({ defaultRole: "guest" }),
+    ...(function () {
+      const oidcConfig = getOidcConfig();
+      if (!oidcConfig) {
+        return [];
+      }
+      return [
+        genericOAuth({
+          config: [
+            {
+              providerId: oidcConfig.providerId,
+              clientId: oidcConfig.clientId,
+              clientSecret: oidcConfig.clientSecret,
+              discoveryUrl: oidcConfig.discoveryUrl,
+              scopes: oidcConfig.scopes,
+              overrideUserInfo: true,
+              mapProfileToUser: async (profile) => {
+                const oidcRoles = extractRolesFromToken(
+                  profile,
+                  oidcConfig.rolesClaim
+                );
+                const cockpitRole = determineCockpitRole(
+                  oidcRoles,
+                  oidcConfig.roleMapping
+                );
+                return {
+                  role: cockpitRole,
+                };
+              },
+            },
+          ],
+        }),
+      ];
+    })(),
+  ],
 });

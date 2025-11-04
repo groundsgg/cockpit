@@ -18,6 +18,7 @@ type LoginDict = {
   signInButton: string;
   signInWithEmail: string;
   signInWithGoogle: string;
+  signInWithOidc: string;
   emailRequired: string;
   passwordRequired: string;
   invalidCredentials: string;
@@ -63,6 +64,19 @@ export function LoginPageClient({ dict }: { dict: LoginDict }) {
     });
   };
 
+  const handleOidcSignIn = async () => {
+    const providerId = process.env.NEXT_PUBLIC_OIDC_PROVIDER_ID;
+    if (!providerId) {
+      setError("OIDC provider not configured");
+      return;
+    }
+    const lang = window.location.pathname.split("/")[1] || "en";
+    await authClient.signIn.oauth2({
+      providerId,
+      callbackURL: `/${lang}`,
+    });
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="absolute top-4 right-4 flex items-center gap-2">
@@ -71,21 +85,16 @@ export function LoginPageClient({ dict }: { dict: LoginDict }) {
       </div>
       <div className="w-full max-w-md space-y-8 p-8">
         <div className="text-center">
-          <h1 className="text-4xl font-bold tracking-tight">
-            {dict.dashboardTitle}
-          </h1>
+          <h1 className="text-4xl font-bold tracking-tight">Grounds Cockpit</h1>
           <p className="text-muted-foreground mt-2">
             {dict.administrationSubtitle}
           </p>
         </div>
 
         <div className="rounded-lg border bg-card p-8">
-          <h2 className="text-2xl font-semibold mb-4 text-center">
+          <h2 className="text-2xl font-semibold mb-6 text-center">
             {dict.title}
           </h2>
-          <p className="text-muted-foreground mb-6 text-center">
-            {dict.subtitle}
-          </p>
 
           <form onSubmit={handleEmailSignIn} className="space-y-4 mb-6">
             <div>
@@ -156,6 +165,29 @@ export function LoginPageClient({ dict }: { dict: LoginDict }) {
             <LogIn className="h-5 w-5" />
             {dict.button}
           </button>
+
+          {process.env.NEXT_PUBLIC_OIDC_PROVIDER_ID && (
+            <>
+              <div className="relative mb-6 mt-6">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card px-2 text-muted-foreground">
+                    {dict.signInWithOidc}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                onClick={handleOidcSignIn}
+                className="w-full flex items-center justify-center gap-3 rounded-md border border-input bg-background px-4 py-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
+              >
+                <LogIn className="h-5 w-5" />
+                {dict.signInWithOidc}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

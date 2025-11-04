@@ -177,12 +177,16 @@ export function NavUser({ user, dict, lang }: NavUserProps) {
                       className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-xs font-medium shrink-0 ${
                         user.role === "admin"
                           ? "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-                          : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200"
+                          : user.role === "guest"
+                            ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+                            : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200"
                       }`}
                     >
                       {user.role === "admin"
                         ? dict.roles?.admin || "Admin"
-                        : dict.roles?.user || "User"}
+                        : user.role === "guest"
+                          ? dict.roles?.guest || "Guest"
+                          : dict.roles?.user || "User"}
                     </span>
                   )}
                 </div>
@@ -224,12 +228,16 @@ export function NavUser({ user, dict, lang }: NavUserProps) {
                         className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-xs font-medium shrink-0 ${
                           user.role === "admin"
                             ? "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-                            : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200"
+                            : user.role === "guest"
+                              ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+                              : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200"
                         }`}
                       >
                         {user.role === "admin"
                           ? dict.roles?.admin || "Admin"
-                          : dict.roles?.user || "User"}
+                          : user.role === "guest"
+                            ? dict.roles?.guest || "Guest"
+                            : dict.roles?.user || "User"}
                       </span>
                     )}
                   </div>

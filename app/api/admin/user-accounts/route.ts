@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { verifySession } from "@/lib/dal";
+import { verifySession, getUser } from "@/lib/dal";
+import { isAdmin } from "@/lib/access-control";
 
 export async function POST(request: NextRequest) {
   try {
     const session = await verifySession();
-    if (!session || session.user.role !== "admin") {
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const user = await getUser();
+    if (!isAdmin(user)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

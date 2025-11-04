@@ -27,7 +27,8 @@
     "adminSettings": "Admin-Einstellungen",
     "roles": {
       "admin": "Administrator",
-      "user": "Benutzer"
+      "user": "Benutzer",
+      "guest": "Gast"
     },
     "locale": {
       "en": "Englisch",
@@ -45,12 +46,13 @@
     "subtitle": "Melden Sie sich mit Ihrem Google-Konto an",
     "button": "Mit Google anmelden",
     "dashboardTitle": "Cockpit Dashboard",
-    "administrationSubtitle": "Administration für grounds.gg",
+    "administrationSubtitle": "Administrations-Dashboard für grounds.gg",
     "emailLabel": "E-Mail",
     "passwordLabel": "Passwort",
     "signInButton": "Anmelden",
     "signInWithEmail": "Mit E-Mail anmelden",
     "signInWithGoogle": "Oder fortfahren mit",
+    "signInWithOidc": "Mit deiner Grounds Identity anmelden",
     "emailRequired": "E-Mail ist erforderlich",
     "passwordRequired": "Passwort ist erforderlich",
     "invalidCredentials": "Ungültige E-Mail oder Passwort",
@@ -135,6 +137,10 @@
     "version": "Version",
     "description": "Administrations-Dashboard für grounds.gg"
   },
+  "access": {
+    "restricted": "Zugriff eingeschränkt",
+    "guestMessage": "Sie sind als Gast angemeldet. Bitte kontaktieren Sie einen Administrator, um Zugriff zu erhalten."
+  },
   "userManagement": {
     "title": "Benutzerverwaltung",
     "description": "Benutzer, Rollen und Berechtigungen verwalten",
@@ -159,6 +165,7 @@
     "noUsers": "Keine Benutzer gefunden",
     "admin": "Administrator",
     "user": "Benutzer",
+    "guest": "Gast",
     "emailRequired": "E-Mail ist erforderlich",
     "passwordRequired": "Passwort ist erforderlich",
     "nameRequired": "Name ist erforderlich",
