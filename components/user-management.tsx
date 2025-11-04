@@ -1,7 +1,16 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Plus, Trash2, MoreVertical, Loader2 } from "lucide-react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import {
+  Plus,
+  Trash2,
+  MoreVertical,
+  Loader2,
+  Search,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+} from "lucide-react";
 import { authClient, useSession } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +48,7 @@ type User = {
   emailVerified: boolean;
   createdAt: Date;
   updatedAt: Date;
+  authMethod?: "local" | "google" | "oidc";
 };
 
 type UserManagementProps = {
@@ -75,6 +85,13 @@ type UserManagementProps = {
       cannotDeleteSelf: string;
       passwordMinLength: string;
       createUserDescription: string;
+      authMethod: string;
+      localUser: string;
+      socialLogin: string;
+      oidcUser: string;
+      roleManagedByClaims: string;
+      searchUsers: string;
+      noUsersFound: string;
     };
   };
 };
@@ -104,26 +121,79 @@ export function UserManagement({ dict }: UserManagementProps) {
 
   const [isChangingRole, setIsChangingRole] = useState(false);
 
-  const loadUsers = async () => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortField, setSortField] = useState<keyof User | null>(null);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+
+  const loadUsers = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const result = await authClient.admin.listUsers();
+      const result = await authClient.admin.listUsers({
+        query: {
+          limit: 1000,
+        },
+      });
       if (result.error) {
         setError(result.error.message || dict.userManagement.error);
       } else if (result.data) {
-        setUsers(result.data.users || []);
+        const usersList = result.data.users || [];
+
+        // Fetch account information for all users
+        const userIds = usersList.map((user: User) => user.id);
+        let accountMap: Record<string, string> = {};
+
+        if (userIds.length > 0) {
+          try {
+            const accountsResponse = await fetch("/api/admin/user-accounts", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ userIds }),
+            });
+
+            if (accountsResponse.ok) {
+              const accountsData = await accountsResponse.json();
+              accountMap = accountsData.accounts || {};
+            }
+          } catch (accountErr) {
+            console.error("Error fetching account information:", accountErr);
+            // Continue without account information if fetch fails
+          }
+        }
+
+        // Map providerId to authMethod and add to users
+        const usersWithAuthMethod = usersList.map((user: User) => {
+          const providerId = accountMap[user.id];
+          let authMethod: "local" | "google" | "oidc" | undefined;
+
+          if (providerId === "credential") {
+            authMethod = "local";
+          } else if (providerId === "google") {
+            authMethod = "google";
+          } else if (providerId === "oidc") {
+            authMethod = "oidc";
+          }
+
+          return {
+            ...user,
+            authMethod,
+          };
+        });
+
+        setUsers(usersWithAuthMethod);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : dict.userManagement.error);
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [dict.userManagement.error]);
 
   useEffect(() => {
     loadUsers();
-  }, []);
+  }, [loadUsers]);
 
   useEffect(() => {
     if (successMessage) {
@@ -219,6 +289,13 @@ export function UserManagement({ dict }: UserManagementProps) {
       return;
     }
 
+    // Prevent role changes for OIDC users
+    const user = users.find((u) => u.id === userId);
+    if (user?.authMethod === "oidc") {
+      setError(dict.userManagement.roleManagedByClaims);
+      return;
+    }
+
     setIsChangingRole(true);
     try {
       const result = await authClient.admin.setRole({
@@ -238,6 +315,70 @@ export function UserManagement({ dict }: UserManagementProps) {
       setIsChangingRole(false);
     }
   };
+
+  const handleSort = (field: keyof User) => {
+    if (sortField === field) {
+      // Toggle direction if same field
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
+    } else {
+      // Set new field with ascending direction
+      setSortField(field);
+      setSortDirection("asc");
+    }
+  };
+
+  const filteredAndSortedUsers = useMemo(() => {
+    let filtered = users;
+
+    // Apply search filter
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter((user) => {
+        const email = user.email?.toLowerCase() || "";
+        const name = user.name?.toLowerCase() || "";
+        const role = user.role?.toLowerCase() || "";
+        const authMethod =
+          user.authMethod === "local"
+            ? dict.userManagement.localUser.toLowerCase()
+            : user.authMethod === "google"
+              ? dict.userManagement.socialLogin.toLowerCase()
+              : user.authMethod === "oidc"
+                ? dict.userManagement.oidcUser.toLowerCase()
+                : "";
+
+        return (
+          email.includes(query) ||
+          name.includes(query) ||
+          role.includes(query) ||
+          authMethod.includes(query)
+        );
+      });
+    }
+
+    // Apply sorting
+    if (sortField) {
+      filtered = [...filtered].sort((a, b) => {
+        let aValue: string | number | null | undefined = a[sortField];
+        let bValue: string | number | null | undefined = b[sortField];
+
+        // Handle null/undefined values
+        if (aValue === null || aValue === undefined) aValue = "";
+        if (bValue === undefined || bValue === null) bValue = "";
+
+        // Convert to string for comparison
+        const aStr = String(aValue).toLowerCase();
+        const bStr = String(bValue).toLowerCase();
+
+        let comparison = 0;
+        if (aStr < bStr) comparison = -1;
+        else if (aStr > bStr) comparison = 1;
+
+        return sortDirection === "asc" ? comparison : -comparison;
+      });
+    }
+
+    return filtered;
+  }, [users, searchQuery, sortField, sortDirection, dict.userManagement]);
 
   return (
     <div className="space-y-4">
@@ -268,6 +409,19 @@ export function UserManagement({ dict }: UserManagementProps) {
         </div>
       )}
 
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 size-4 text-muted-foreground" />
+          <Input
+            type="text"
+            placeholder={dict.userManagement.searchUsers}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+      </div>
+
       <div className="rounded-lg border bg-card">
         {isLoading ? (
           <div className="flex items-center justify-center p-8">
@@ -276,9 +430,11 @@ export function UserManagement({ dict }: UserManagementProps) {
               {dict.userManagement.loading}
             </span>
           </div>
-        ) : users.length === 0 ? (
+        ) : filteredAndSortedUsers.length === 0 ? (
           <div className="p-8 text-center text-muted-foreground">
-            {dict.userManagement.noUsers}
+            {searchQuery
+              ? dict.userManagement.noUsersFound
+              : dict.userManagement.noUsers}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -286,13 +442,72 @@ export function UserManagement({ dict }: UserManagementProps) {
               <thead>
                 <tr className="border-b">
                   <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
-                    {dict.userManagement.email}
+                    <button
+                      onClick={() => handleSort("email")}
+                      className="flex items-center gap-2 hover:text-foreground transition-colors"
+                    >
+                      {dict.userManagement.email}
+                      {sortField === "email" ? (
+                        sortDirection === "asc" ? (
+                          <ArrowUp className="size-4" />
+                        ) : (
+                          <ArrowDown className="size-4" />
+                        )
+                      ) : (
+                        <ArrowUpDown className="size-4 opacity-50" />
+                      )}
+                    </button>
                   </th>
                   <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
-                    {dict.userManagement.name}
+                    <button
+                      onClick={() => handleSort("name")}
+                      className="flex items-center gap-2 hover:text-foreground transition-colors"
+                    >
+                      {dict.userManagement.name}
+                      {sortField === "name" ? (
+                        sortDirection === "asc" ? (
+                          <ArrowUp className="size-4" />
+                        ) : (
+                          <ArrowDown className="size-4" />
+                        )
+                      ) : (
+                        <ArrowUpDown className="size-4 opacity-50" />
+                      )}
+                    </button>
                   </th>
                   <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
-                    {dict.userManagement.role}
+                    <button
+                      onClick={() => handleSort("authMethod")}
+                      className="flex items-center gap-2 hover:text-foreground transition-colors"
+                    >
+                      {dict.userManagement.authMethod}
+                      {sortField === "authMethod" ? (
+                        sortDirection === "asc" ? (
+                          <ArrowUp className="size-4" />
+                        ) : (
+                          <ArrowDown className="size-4" />
+                        )
+                      ) : (
+                        <ArrowUpDown className="size-4 opacity-50" />
+                      )}
+                    </button>
+                  </th>
+                  <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
+                    <button
+                      onClick={() => handleSort("role")}
+                      className="flex items-center gap-2 hover:text-foreground transition-colors"
+                    >
+                      {dict.userManagement.role}
+                      {sortField === "role" ? (
+                        sortDirection === "asc" ? (
+                          <ArrowUp className="size-4" />
+                        ) : (
+                          <ArrowDown className="size-4" />
+                        )
+                      ) : (
+                        <ArrowUpDown className="size-4 opacity-50" />
+                      )}
+                    </button>
                   </th>
                   <th className="h-12 px-4 text-left align-middle font-medium text-muted-foreground">
                     {dict.userManagement.actions}
@@ -300,13 +515,34 @@ export function UserManagement({ dict }: UserManagementProps) {
                 </tr>
               </thead>
               <tbody>
-                {users.map((user) => (
+                {filteredAndSortedUsers.map((user) => (
                   <tr
                     key={user.id}
                     className="border-b transition-colors hover:bg-muted/50"
                   >
                     <td className="p-4 align-middle">{user.email}</td>
                     <td className="p-4 align-middle">{user.name || "-"}</td>
+                    <td className="p-4 align-middle">
+                      {user.authMethod ? (
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            user.authMethod === "local"
+                              ? "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                              : user.authMethod === "google"
+                                ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                                : "bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200"
+                          }`}
+                        >
+                          {user.authMethod === "local"
+                            ? dict.userManagement.localUser
+                            : user.authMethod === "google"
+                              ? dict.userManagement.socialLogin
+                              : dict.userManagement.oidcUser}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground text-xs">-</span>
+                      )}
+                    </td>
                     <td className="p-4 align-middle">
                       <span
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
@@ -331,7 +567,14 @@ export function UserManagement({ dict }: UserManagementProps) {
                           <DropdownMenuSub>
                             <DropdownMenuSubTrigger
                               disabled={
-                                user.id === currentUserId || isChangingRole
+                                user.id === currentUserId ||
+                                isChangingRole ||
+                                user.authMethod === "oidc"
+                              }
+                              title={
+                                user.authMethod === "oidc"
+                                  ? dict.userManagement.roleManagedByClaims
+                                  : undefined
                               }
                             >
                               {dict.userManagement.changeRole}
@@ -346,7 +589,14 @@ export function UserManagement({ dict }: UserManagementProps) {
                                   }
                                 }}
                                 disabled={
-                                  user.id === currentUserId || isChangingRole
+                                  user.id === currentUserId ||
+                                  isChangingRole ||
+                                  user.authMethod === "oidc"
+                                }
+                                title={
+                                  user.authMethod === "oidc"
+                                    ? dict.userManagement.roleManagedByClaims
+                                    : undefined
                                 }
                               >
                                 {dict.userManagement.admin}
@@ -360,7 +610,14 @@ export function UserManagement({ dict }: UserManagementProps) {
                                   }
                                 }}
                                 disabled={
-                                  user.id === currentUserId || isChangingRole
+                                  user.id === currentUserId ||
+                                  isChangingRole ||
+                                  user.authMethod === "oidc"
+                                }
+                                title={
+                                  user.authMethod === "oidc"
+                                    ? dict.userManagement.roleManagedByClaims
+                                    : undefined
                                 }
                               >
                                 {dict.userManagement.user}

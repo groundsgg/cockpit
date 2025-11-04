@@ -166,6 +166,13 @@
     "cannotChangeOwnRole": "Sie können Ihre eigene Rolle nicht ändern",
     "cannotDeleteSelf": "Sie können sich nicht selbst löschen",
     "passwordMinLength": "Passwort muss mindestens 8 Zeichen lang sein",
-    "createUserDescription": "Erstellen Sie einen neuen Benutzer mit E-Mail und Passwort. Hinweis: Benutzer sollten sich vorzugsweise über SSO anmelden."
+    "createUserDescription": "Erstellen Sie einen neuen Benutzer mit E-Mail und Passwort. Hinweis: Benutzer sollten sich vorzugsweise über SSO anmelden.",
+    "authMethod": "Authentifizierungsmethode",
+    "localUser": "Lokaler Benutzer",
+    "socialLogin": "Social Login",
+    "oidcUser": "OIDC",
+    "roleManagedByClaims": "Rolle wird über OIDC Claims gesteuert",
+    "searchUsers": "Benutzer suchen...",
+    "noUsersFound": "Keine Benutzer gefunden"
   }
 }
