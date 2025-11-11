@@ -25,6 +25,8 @@
     "rules": "Regeln",
     "events": "Ereignisse",
     "adminSettings": "Admin-Einstellungen",
+    "usersTab": "Benutzer",
+    "permissionsTab": "Berechtigungen",
     "roles": {
       "admin": "Administrator",
       "user": "Benutzer",
@@ -181,5 +183,30 @@
     "roleManagedByClaims": "Rolle wird über OIDC Claims gesteuert",
     "searchUsers": "Benutzer suchen...",
     "noUsersFound": "Keine Benutzer gefunden"
+  },
+  "rolePermissionManagement": {
+    "title": "Berechtigungsverwaltung",
+    "description": "Wählen Sie eine Rolle aus und ziehen Sie Berechtigungen, um sie zuzuweisen. Ziehen Sie Berechtigungen zurück, um sie zu entfernen.",
+    "role": "Rolle",
+    "permission": "Berechtigung",
+    "descriptionLabel": "Beschreibung",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "loading": "Berechtigungen werden geladen...",
+    "error": "Ein Fehler ist aufgetreten",
+    "success": "Berechtigung erfolgreich aktualisiert",
+    "selectRole": "Rolle auswählen",
+    "noPermissions": "Keine Berechtigungen gefunden",
+    "admin": "Administrator",
+    "user": "Benutzer",
+    "guest": "Gast",
+    "supporter": "Supporter",
+    "availablePermissions": "Verfügbare Berechtigungen",
+    "assignedPermissions": "Zugewiesene Berechtigungen",
+    "selectRoleFirst": "Bitte wählen Sie eine Rolle aus, um Berechtigungen zu verwalten",
+    "dragToAssign": "Ziehen Sie Berechtigungen hierher, um sie der ausgewählten Rolle zuzuweisen",
+    "dragToRemove": "Ziehen Sie Berechtigungen zurück, um sie von der Rolle zu entfernen",
+    "searchAvailablePermissions": "Verfügbare Berechtigungen suchen...",
+    "searchAssignedPermissions": "Zugewiesene Berechtigungen suchen..."
   }
 }

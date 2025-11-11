@@ -25,6 +25,8 @@
     "rules": "Rules",
     "events": "Events",
     "adminSettings": "Admin Settings",
+    "usersTab": "Users",
+    "permissionsTab": "Permissions",
     "roles": {
       "admin": "Admin",
       "user": "User",
@@ -181,5 +183,30 @@
     "roleManagedByClaims": "Role is managed by OIDC claims",
     "searchUsers": "Search users...",
     "noUsersFound": "No users found"
+  },
+  "rolePermissionManagement": {
+    "title": "Permission Management",
+    "description": "Select a role and drag permissions to assign them. Drag permissions back to remove them.",
+    "role": "Role",
+    "permission": "Permission",
+    "descriptionLabel": "Description",
+    "save": "Save",
+    "cancel": "Cancel",
+    "loading": "Loading permissions...",
+    "error": "An error occurred",
+    "success": "Permission updated successfully",
+    "selectRole": "Select a role",
+    "noPermissions": "No permissions found",
+    "admin": "Admin",
+    "user": "User",
+    "guest": "Guest",
+    "supporter": "Supporter",
+    "availablePermissions": "Available Permissions",
+    "assignedPermissions": "Assigned Permissions",
+    "selectRoleFirst": "Please select a role to manage permissions",
+    "dragToAssign": "Drag permissions here to assign them to the selected role",
+    "dragToRemove": "Drag permissions back to remove them from the role",
+    "searchAvailablePermissions": "Search available permissions...",
+    "searchAssignedPermissions": "Search assigned permissions..."
   }
 }

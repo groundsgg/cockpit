@@ -7,9 +7,14 @@ export async function register() {
   try {
     // Dynamic import to avoid loading Node.js modules in Edge runtime
     const { initializeDefaultAdmin } = await import("@/lib/init-admin");
+    const { initializePermissions, initializeAdminPermissions } = await import(
+      "@/lib/permissions-dal"
+    );
     const { logger } = await import("@/lib/logger");
 
     await initializeDefaultAdmin();
+    await initializePermissions();
+    await initializeAdminPermissions();
   } catch (error) {
     // Use console.error as fallback since logger might not be available
     const { logger } = await import("@/lib/logger").catch(() => ({
@@ -24,7 +29,7 @@ export async function register() {
       },
     }));
 
-    logger.error("Failed to initialize default admin during startup", error, {
+    logger.error("Failed to initialize during startup", error, {
       context: "instrumentation",
     });
     // Don't throw - allow server to start even if initialization fails

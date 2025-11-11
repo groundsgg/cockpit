@@ -1,11 +1,12 @@
 // import "server-only";
 import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin } from "better-auth/plugins";
 import { genericOAuth } from "better-auth/plugins";
-import { Pool } from "pg";
 import { scrypt, randomBytes } from "crypto";
 import { promisify } from "util";
 import { DEFAULT_BASE_URL } from "@/constants/app";
+import { prisma } from "@/lib/prisma";
 import {
   SESSION_EXPIRY,
   SESSION_UPDATE_AGE,
@@ -115,10 +116,26 @@ function getOidcConfig() {
   const providerId = process.env.OIDC_PROVIDER_ID;
   const clientId = process.env.OIDC_CLIENT_ID;
   const clientSecret = process.env.OIDC_CLIENT_SECRET;
-  if (!providerId || !clientId || !clientSecret) {
+  const discoveryUrl = process.env.OIDC_DISCOVERY_URL;
+  if (!providerId || !clientId || !clientSecret || !discoveryUrl) {
     return null;
   }
-  const discoveryUrl = process.env.OIDC_DISCOVERY_URL;
+  if (discoveryUrl.trim() === "") {
+    return null;
+  }
+  try {
+    const url = new URL(discoveryUrl);
+    if (url.protocol !== "https:") {
+      console.error("[Better Auth] OIDC_DISCOVERY_URL must use HTTPS protocol");
+      return null;
+    }
+  } catch (error) {
+    console.error(
+      "[Better Auth] OIDC_DISCOVERY_URL is not a valid URL:",
+      discoveryUrl
+    );
+    return null;
+  }
   const scopes = process.env.OIDC_SCOPES?.split(",").map((s) => s.trim()) || [
     "openid",
     "profile",
@@ -147,8 +164,8 @@ export const auth = betterAuth({
     DEFAULT_BASE_URL,
   secret: process.env.BETTER_AUTH_SECRET || "",
   database: process.env.DATABASE_URL
-    ? new Pool({
-        connectionString: process.env.DATABASE_URL,
+    ? prismaAdapter(prisma, {
+        provider: "postgresql",
       })
     : undefined,
   emailAndPassword: {
