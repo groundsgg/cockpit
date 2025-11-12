@@ -9,12 +9,39 @@ import {
   createRole,
   updateRole,
   deleteRole,
+  type Role,
 } from "@/lib/roles-dal";
+
+/**
+ * Serialize Role object to JSON-compatible format
+ * Converts Date objects to ISO strings
+ */
+function serializeRole(role: Role | null): {
+  id: string;
+  displayName: string | null;
+  badgeColor: string;
+  createdAt: string;
+  updatedAt: string;
+} | null {
+  if (!role) {
+    return null;
+  }
+  return {
+    id: role.id,
+    displayName: role.displayName,
+    badgeColor: role.badgeColor,
+    createdAt: role.createdAt.toISOString(),
+    updatedAt: role.updatedAt.toISOString(),
+  };
+}
 
 export const GET = createRoute({
   GET: requireAdmin(async () => {
     const roles = await getAllRoles();
-    return ok({ roles });
+    const serializedRoles = roles
+      .map(serializeRole)
+      .filter((role): role is NonNullable<typeof role> => role !== null);
+    return ok({ roles: serializedRoles });
   }),
 });
 
@@ -22,8 +49,8 @@ const RoleBodySchema = z.object({
   id: z
     .string()
     .min(1)
-    .transform((v) => v.toLowerCase())
-    .refine((v) => /^[a-z0-9-]+$/.test(v), {
+    .transform((v: string) => v.toLowerCase())
+    .refine((v: string) => /^[a-z0-9-]+$/.test(v), {
       message:
         "Role ID must contain only lowercase letters, numbers, and hyphens",
     }),
@@ -42,10 +69,10 @@ export const POST = createRoute({
         }
         const role = await createRole(
           body.id,
-          body.displayName ?? null,
-          body.badgeColor ?? null
+          body.displayName ?? undefined,
+          body.badgeColor ?? undefined
         );
-        return ok({ role }, 201);
+        return ok({ role: serializeRole(role) }, 201);
       }
     )
   ),
@@ -62,10 +89,10 @@ export const PUT = createRoute({
         }
         const role = await updateRole(
           body.id,
-          body.displayName ?? null,
-          body.badgeColor ?? null
+          body.displayName ?? undefined,
+          body.badgeColor ?? undefined
         );
-        return ok({ role });
+        return ok({ role: serializeRole(role) });
       }
     )
   ),
@@ -78,8 +105,8 @@ export const DELETE = createRoute({
     const id = z
       .string()
       .min(1)
-      .transform((v) => v.toLowerCase())
-      .refine((v) => /^[a-z0-9-]+$/.test(v), {
+      .transform((v: string) => v.toLowerCase())
+      .refine((v: string) => /^[a-z0-9-]+$/.test(v), {
         message:
           "Role ID must contain only lowercase letters, numbers, and hyphens",
       })

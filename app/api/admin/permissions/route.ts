@@ -31,7 +31,7 @@ const PermissionBodySchema = z.object({
   permission: z
     .string()
     .refine(
-      (p) => isValidPermission(p as Permission),
+      (p: string) => isValidPermission(p as Permission),
       "Valid permission is required"
     ),
 });

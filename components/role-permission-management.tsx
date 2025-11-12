@@ -571,6 +571,10 @@ export function RolePermissionManagement({
                 }
                 return `Dropped ${permission?.name || ""}`;
               },
+              onDragCancel: ({ active }) => {
+                const permission = permissions.find((p) => p.id === active.id);
+                return `Cancelled dragging permission ${permission?.name || ""}`;
+              },
             },
           }}
         >

@@ -1,7 +1,7 @@
 import { getUser } from "@/lib/dal";
 import { hasAccess } from "@/lib/access-control";
 import { getDictionary } from "@/app/[lang]/dictionaries";
-import { validateLocale } from "@/lib/locale";
+import { getLocaleOrDefault } from "@/lib/locale";
 import { cookies } from "next/headers";
 
 type RestrictedContentProps = {
@@ -18,7 +18,7 @@ export async function RestrictedContent({
   if (!hasAccess(user)) {
     const cookieStore = await cookies();
     const localeCookie = cookieStore.get("NEXT_LOCALE")?.value || "en";
-    const currentLang = lang || validateLocale(localeCookie);
+    const currentLang = getLocaleOrDefault(lang || localeCookie);
     const dict = await getDictionary(currentLang);
 
     return (

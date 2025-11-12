@@ -106,7 +106,9 @@ export function NavUser({ user, dict, lang }: NavUserProps) {
           setRoleBadgeProps({
             colorClasses:
               "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
-            displayName: user.role.charAt(0).toUpperCase() + user.role.slice(1),
+            displayName: user.role
+              ? user.role.charAt(0).toUpperCase() + user.role.slice(1)
+              : "User",
           });
         });
     }
