@@ -33,9 +33,11 @@ export default async function AdminSettingsPage({
               common: {
                 usersTab: dict.common.usersTab,
                 permissionsTab: dict.common.permissionsTab,
+                rolesTab: dict.common.rolesTab,
               },
               userManagement: dict.userManagement,
               rolePermissionManagement: dict.rolePermissionManagement,
+              roleManagement: dict.roleManagement,
             }}
             lang={lang}
           />

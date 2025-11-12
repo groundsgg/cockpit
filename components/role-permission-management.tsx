@@ -49,6 +49,14 @@ type RolePermission = {
   permission: Permission;
 };
 
+type Role = {
+  id: string;
+  displayName: string | null;
+  badgeColor: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
 type RolePermissionManagementProps = {
   dict: {
     rolePermissionManagement: {
@@ -196,6 +204,7 @@ export function RolePermissionManagement({
 }: RolePermissionManagementProps) {
   const [permissions, setPermissions] = useState<PermissionData[]>([]);
   const [rolePermissions, setRolePermissions] = useState<RolePermission[]>([]);
+  const [roles, setRoles] = useState<Role[]>([]);
   const [selectedRole, setSelectedRole] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -217,13 +226,24 @@ export function RolePermissionManagement({
     setIsLoading(true);
     setError(null);
     try {
-      const response = await fetch("/api/admin/permissions");
-      if (!response.ok) {
+      const [permissionsResponse, rolesResponse] = await Promise.all([
+        fetch("/api/admin/permissions"),
+        fetch("/api/admin/roles"),
+      ]);
+
+      if (!permissionsResponse.ok) {
         throw new Error("Failed to load permissions");
       }
-      const data = await response.json();
-      setPermissions(data.permissions || []);
-      setRolePermissions(data.rolePermissions || []);
+      if (!rolesResponse.ok) {
+        throw new Error("Failed to load roles");
+      }
+
+      const permissionsData = await permissionsResponse.json();
+      const rolesData = await rolesResponse.json();
+
+      setPermissions(permissionsData.permissions || []);
+      setRolePermissions(permissionsData.rolePermissions || []);
+      setRoles(rolesData.roles || []);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : dict.rolePermissionManagement.error
@@ -250,6 +270,14 @@ export function RolePermissionManagement({
   }, [selectedRole]);
 
   const getRoleLabel = (role: string): string => {
+    const roleData = roles.find((r) => r.id === role);
+    if (roleData) {
+      return (
+        roleData.displayName ||
+        roleData.id.charAt(0).toUpperCase() + roleData.id.slice(1)
+      );
+    }
+    // Fallback for legacy roles in dictionary
     switch (role) {
       case "admin":
         return dict.rolePermissionManagement.admin;
@@ -260,7 +288,7 @@ export function RolePermissionManagement({
       case "supporter":
         return dict.rolePermissionManagement.supporter;
       default:
-        return role;
+        return role.charAt(0).toUpperCase() + role.slice(1);
     }
   };
 
@@ -442,7 +470,9 @@ export function RolePermissionManagement({
     }
   };
 
-  const availableRoles = ["admin", "user", "guest", "supporter"];
+  const availableRoles = useMemo(() => {
+    return roles.map((role) => role.id);
+  }, [roles]);
 
   const activePermission = activeId
     ? permissions.find((p) => p.id === activeId)

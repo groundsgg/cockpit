@@ -1,33 +1,25 @@
-import { NextRequest, NextResponse } from "next/server";
-import { verifySession, getUser } from "@/lib/dal";
-import { isAdmin } from "@/lib/access-control";
+import { z } from "zod";
+import { createRoute, requireAdmin, withQuery } from "@/lib/api/handler";
+import { ok } from "@/lib/api/http";
+import { logger } from "@/lib/logger";
 import { getPermissionsForRole } from "@/lib/permissions-dal";
+import { normalizeRoleId } from "@/lib/rbac";
 
-export async function GET(request: NextRequest) {
-  try {
-    const session = await verifySession();
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-    const user = await getUser();
-    if (!isAdmin(user)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-    const { searchParams } = new URL(request.url);
-    const role = searchParams.get("role");
-    if (!role) {
-      return NextResponse.json(
-        { error: "Role parameter is required" },
-        { status: 400 }
-      );
-    }
-    const permissions = await getPermissionsForRole(role);
-    return NextResponse.json({ role, permissions });
-  } catch (error) {
-    console.error("Error fetching role permissions:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch role permissions" },
-      { status: 500 }
-    );
-  }
-}
+const QuerySchema = z.object({ role: z.string().min(1) });
+
+export const GET = createRoute({
+  GET: requireAdmin(
+    withQuery<z.infer<typeof QuerySchema>>(QuerySchema, async ({ query }) => {
+      try {
+        const role = normalizeRoleId(query.role);
+        const permissions = await getPermissionsForRole(role);
+        return ok({ role, permissions });
+      } catch (err) {
+        logger.error("Error fetching role permissions", err, {
+          context: "admin/permissions/roles/GET",
+        });
+        throw err;
+      }
+    })
+  ),
+});

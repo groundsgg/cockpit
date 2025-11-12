@@ -37,10 +37,31 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Create a mapping of userId -> providerId
+    // Get OIDC provider ID from environment
+    const oidcProviderId = process.env.OIDC_PROVIDER_ID;
+
+    // Helper function to determine authMethod from providerId
+    const getAuthMethod = (
+      providerId: string
+    ): "local" | "oidc" | undefined => {
+      if (providerId === "credential") {
+        return "local";
+      } else if (oidcProviderId && providerId === oidcProviderId) {
+        return "oidc";
+      }
+      return undefined;
+    };
+
+    // Create a mapping of userId -> { providerId, authMethod }
     // If a user has multiple accounts, we'll use the first non-credential one,
     // otherwise the first one found
-    const accountMap: Record<string, string> = {};
+    const accountMap: Record<
+      string,
+      {
+        providerId: string;
+        authMethod: "local" | "oidc" | undefined;
+      }
+    > = {};
 
     // Group accounts by userId
     const accountsByUser: Record<string, typeof accounts> = {};
@@ -61,7 +82,10 @@ export async function POST(request: NextRequest) {
           (acc) => acc.providerId !== "credential"
         );
         const account = nonCredentialAccount || userAccounts[0];
-        accountMap[userId] = account.providerId;
+        accountMap[userId] = {
+          providerId: account.providerId,
+          authMethod: getAuthMethod(account.providerId),
+        };
       }
     }
 

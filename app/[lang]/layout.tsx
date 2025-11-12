@@ -7,6 +7,7 @@ import { SidebarWrapper } from "@/components/sidebar-wrapper";
 import { getUser } from "@/lib/dal";
 import { getDictionary } from "./dictionaries";
 import { validateLocale } from "@/lib/locale";
+import { I18nProvider } from "@/lib/i18n/context";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -58,30 +59,32 @@ export default async function RootLayout({
           enableSystem
           disableTransitionOnChange={false}
         >
-          <SidebarWrapper
-            user={
-              user
-                ? {
-                    name: user.name,
-                    email: user.email,
-                    avatar: undefined,
-                    role: (user as { role?: string }).role,
-                  }
-                : undefined
-            }
-            dict={{
-              ...dict.common,
-              cockpit: dict.cockpit,
-            }}
-            fullDict={{
-              activity: dict.activity,
-              support: dict.support,
-              gameSettings: dict.gameSettings,
-            }}
-            lang={lang}
-          >
-            {children}
-          </SidebarWrapper>
+          <I18nProvider locale={lang} dict={dict}>
+            <SidebarWrapper
+              user={
+                user
+                  ? {
+                      name: user.name,
+                      email: user.email,
+                      avatar: undefined,
+                      role: (user as { role?: string }).role,
+                    }
+                  : undefined
+              }
+              dict={{
+                ...dict.common,
+                cockpit: dict.cockpit,
+              }}
+              fullDict={{
+                activity: dict.activity,
+                support: dict.support,
+                gameSettings: dict.gameSettings,
+              }}
+              lang={lang}
+            >
+              {children}
+            </SidebarWrapper>
+          </I18nProvider>
         </ThemeProvider>
         <LocaleTransitionHandler />
       </body>

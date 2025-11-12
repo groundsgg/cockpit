@@ -12,6 +12,7 @@ import {
   SESSION_UPDATE_AGE,
   COOKIE_CACHE_MAX_AGE,
 } from "@/constants/time";
+import { getOrCreateRole } from "@/lib/roles-dal";
 
 const scryptAsync = promisify(scrypt);
 
@@ -53,17 +54,56 @@ function getNestedValue(obj: any, path: string): any {
 }
 
 /**
- * Extract roles from OIDC token/profile
+ * Decode JWT token without verification (only reads claims)
+ * JWT format: header.payload.signature
+ * We only decode the payload part
+ */
+function decodeJwtToken(token: string): any | null {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) {
+      return null;
+    }
+    const payload = parts[1];
+    // Base64 URL decode
+    const decoded = Buffer.from(payload, "base64url").toString("utf-8");
+    return JSON.parse(decoded);
+  } catch (error) {
+    return null;
+  }
+}
+
+/**
+ * Extract roles from OIDC token claims
  */
 function extractRolesFromToken(profile: any, rolesClaim: string): string[] {
   const roles = getNestedValue(profile, rolesClaim);
   if (Array.isArray(roles)) {
-    return roles.filter((r) => typeof r === "string");
+    const extractedRoles = roles.filter((r) => typeof r === "string");
+    return extractedRoles;
   }
   if (typeof roles === "string") {
     return [roles];
   }
   return [];
+}
+
+/**
+ * Extract roles from access token JWT
+ * Decodes the access token and extracts roles from the specified claim path
+ */
+async function extractRolesFromAccessToken(
+  accessToken: string | null | undefined,
+  rolesClaim: string
+): Promise<string[]> {
+  if (!accessToken) {
+    return [];
+  }
+  const decodedToken = decodeJwtToken(accessToken);
+  if (!decodedToken) {
+    return [];
+  }
+  return extractRolesFromToken(decodedToken, rolesClaim);
 }
 
 /**
@@ -87,7 +127,7 @@ function mapOidcRoleToCockpitRole(
 
 /**
  * Determine cockpit role from OIDC token
- * OIDC users always get roles from token - never defaults to "guest"
+ * OIDC users always get roles from access token claims - never defaults to "guest"
  * Prioritizes admin role if present, otherwise uses first valid role or defaults to "user"
  */
 function determineCockpitRole(
@@ -106,7 +146,8 @@ function determineCockpitRole(
   if (mappedRoles.includes("user")) {
     return "user";
   }
-  return mappedRoles[0] || "user";
+  const finalRole = mappedRoles[0] || "user";
+  return finalRole;
 }
 
 /**
@@ -204,12 +245,6 @@ export const auth = betterAuth({
       console.log("Reset token:", token);
     },
   },
-  socialProviders: {
-    google: {
-      clientId: process.env.GOOGLE_CLIENT_ID || "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
-    },
-  },
   session: {
     expiresIn: SESSION_EXPIRY,
     updateAge: SESSION_UPDATE_AGE,
@@ -234,19 +269,140 @@ export const auth = betterAuth({
               clientSecret: oidcConfig.clientSecret,
               discoveryUrl: oidcConfig.discoveryUrl,
               scopes: oidcConfig.scopes,
-              overrideUserInfo: true,
+              overrideUserInfo: false,
+              getUserInfo: async (tokens) => {
+                // Access Token direkt aus tokens extrahieren
+                const accessToken = tokens.accessToken;
+
+                // Access Token dekodieren
+                const decodedAccessToken = accessToken
+                  ? decodeJwtToken(accessToken)
+                  : null;
+
+                // Rollen aus Access Token extrahieren
+                const roles = decodedAccessToken
+                  ? extractRolesFromToken(
+                      decodedAccessToken,
+                      oidcConfig.rolesClaim
+                    )
+                  : [];
+
+                // ID Token dekodieren für Standard-Felder (falls vorhanden)
+                const idToken = tokens.idToken;
+                const decodedIdToken = idToken ? decodeJwtToken(idToken) : null;
+
+                // User-Info zurückgeben mit Rollen
+                return {
+                  id: decodedIdToken?.sub || decodedAccessToken?.sub,
+                  email: decodedIdToken?.email || decodedAccessToken?.email,
+                  name: decodedIdToken?.name || decodedAccessToken?.name,
+                  emailVerified:
+                    decodedIdToken?.email_verified ||
+                    decodedAccessToken?.email_verified,
+                  // Rollen als Custom-Feld hinzufügen, damit sie in mapProfileToUser verfügbar sind
+                  _roles: roles,
+                };
+              },
               mapProfileToUser: async (profile) => {
-                const oidcRoles = extractRolesFromToken(
-                  profile,
-                  oidcConfig.rolesClaim
-                );
+                // Email normalisieren (lowercase) und validieren
+                const email = profile.email?.toLowerCase();
+                if (!email) {
+                  throw new Error("Email is required for OIDC authentication");
+                }
+
+                // Rollen aus profile extrahieren (wurden in getUserInfo gesetzt)
+                let oidcRoles: string[] = [];
+                if (profile._roles && Array.isArray(profile._roles)) {
+                  oidcRoles = profile._roles;
+                } else {
+                  // Fallback: Versuche Rollen aus ID Token zu extrahieren
+                  oidcRoles = extractRolesFromToken(
+                    profile,
+                    oidcConfig.rolesClaim
+                  );
+                }
+
+                // Prüfe, ob bereits ein User mit dieser Email existiert
+                const existingUser = await prisma.user.findUnique({
+                  where: { email },
+                  include: { accounts: true },
+                });
+
+                // Bestimme die Cockpit-Rolle
                 const cockpitRole = determineCockpitRole(
                   oidcRoles,
                   oidcConfig.roleMapping
                 );
-                return {
-                  role: cockpitRole,
-                };
+
+                // Stelle sicher, dass die Rolle in der Datenbank existiert
+                try {
+                  await getOrCreateRole(cockpitRole);
+                } catch (err) {
+                  // Role creation failed, continue anyway
+                }
+
+                if (existingUser) {
+                  // Prüfe, ob User bereits ein OIDC-Account für diesen Provider hat
+                  const hasOidcAccount = existingUser.accounts.some(
+                    (acc: { providerId: string }) =>
+                      acc.providerId === oidcConfig.providerId
+                  );
+
+                  if (hasOidcAccount) {
+                    // Bestehendes OIDC-Account: Setze Rolle direkt in DB, falls sie überschrieben wurde
+                    // Setze Rolle direkt in DB, um sicherzustellen, dass sie nicht überschrieben wird
+                    await prisma.user
+                      .update({
+                        where: { id: existingUser.id },
+                        data: { role: cockpitRole },
+                      })
+                      .catch(() => {
+                        // Error updating role, continue anyway
+                      });
+                    const returnValue = {
+                      role: cockpitRole,
+                    } as any;
+                    return returnValue;
+                  } else {
+                    // Erstmaliges OIDC-Account Linking: Setze Rolle direkt in DB
+                    // Setze Rolle direkt in DB, um sicherzustellen, dass sie nicht überschrieben wird
+                    await prisma.user
+                      .update({
+                        where: { id: existingUser.id },
+                        data: { role: cockpitRole },
+                      })
+                      .catch(() => {
+                        // Error updating role, continue anyway
+                      });
+                    const returnValue = {
+                      role: cockpitRole,
+                    } as any;
+                    return returnValue;
+                  }
+                } else {
+                  // Neuer User: Verwende OIDC-Rollen
+                  const returnValue = {
+                    role: cockpitRole,
+                  } as any;
+                  // Für neue User wird die Rolle von Better Auth gesetzt, aber wir fügen einen Post-Processing-Schritt hinzu
+                  // Der User wird nach dem Erstellen aktualisiert, falls die Rolle überschrieben wurde
+                  setTimeout(async () => {
+                    try {
+                      const createdUser = await prisma.user.findUnique({
+                        where: { email },
+                      });
+                      if (createdUser && createdUser.role !== cockpitRole) {
+                        await prisma.user.update({
+                          where: { id: createdUser.id },
+                          data: { role: cockpitRole },
+                        });
+                      }
+                    } catch (err) {
+                      // Error in post-processing, continue anyway
+                    }
+                  }, 1000);
+                  return returnValue;
+                }
               },
             },
           ],
