@@ -1,13 +1,12 @@
 import "server-only";
-import { auth, hashPassword } from "@/lib/auth";
+import { createId } from "@paralleldrive/cuid2";
+import { hashPassword } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 
 /**
  * Initialize default admin user if no users exist
  * This function is idempotent and safe to run multiple times
- *
- * Uses Better Auth's internal adapter as recommended by the Better Auth team:
- * https://github.com/better-auth/better-auth/issues/3323
  */
 export async function initializeDefaultAdmin(): Promise<void> {
   const adminEmail = process.env.DEFAULT_ADMIN_EMAIL;
@@ -25,46 +24,29 @@ export async function initializeDefaultAdmin(): Promise<void> {
   }
 
   try {
-    // Access Better Auth's adapter via $context
-    // $context provides access to the adapter and other internal APIs
-    const context = await auth.$context;
-    const adapter = context.adapter;
-
     // Step 1: Check if admin user already exists
-    const existingUser = await adapter.findOne({
-      model: "user",
-      where: [
-        {
-          field: "email",
-          value: adminEmail,
-        },
-      ],
+    const existingUser = await prisma.user.findUnique({
+      where: {
+        email: adminEmail,
+      },
     });
 
-    if (
-      existingUser &&
-      typeof existingUser === "object" &&
-      existingUser !== null &&
-      "id" in existingUser
-    ) {
+    if (existingUser) {
       logger.info("Admin user already exists, skipping creation", {
         context: "initializeDefaultAdmin",
         email: adminEmail,
-        userId: (existingUser as { id: string }).id,
+        userId: existingUser.id,
       });
       return;
     }
 
     // Step 2: Check if any users exist
-    const allUsers = await adapter.findMany({
-      model: "user",
-      limit: 1,
-    });
+    const userCount = await prisma.user.count();
 
-    if (allUsers && allUsers.length > 0) {
+    if (userCount > 0) {
       logger.info("Users already exist, skipping admin initialization", {
         context: "initializeDefaultAdmin",
-        userCount: allUsers.length,
+        userCount,
       });
       return;
     }
@@ -77,65 +59,36 @@ export async function initializeDefaultAdmin(): Promise<void> {
     // Step 3: Hash password using Better Auth's hashPassword function
     const hashedPassword = await hashPassword(adminPassword);
 
-    // Step 4: Create user using adapter
-    const user = await adapter.create({
-      model: "user",
-      data: {
-        email: adminEmail,
-        name: adminName,
-        emailVerified: true,
-      },
-    });
-
-    // Step 5: Create account with password using adapter
-    const now = new Date();
-    await adapter.create({
-      model: "account",
-      data: {
-        accountId: adminEmail,
-        providerId: "credential",
-        userId: user.id,
-        password: hashedPassword,
-        createdAt: now,
-        updatedAt: now,
-      },
-    });
-
-    // Step 6: Update user role to admin (if role column exists - added by admin plugin migration)
-    try {
-      await adapter.update({
-        model: "user",
-        where: [
-          {
-            field: "id",
-            value: user.id,
-          },
-        ],
-        update: {
+    // Step 4: Create user and account in a transaction
+    await prisma.$transaction(async (tx) => {
+      // Create user
+      const user = await tx.user.create({
+        data: {
+          id: createId(),
+          email: adminEmail,
+          name: adminName,
+          emailVerified: true,
           role: "admin",
         },
       });
-    } catch (roleError) {
-      logger.warn(
-        "Could not set admin role (admin plugin migration may not have run yet)",
-        {
-          context: "initializeDefaultAdmin",
-          error: roleError,
-          userId: user.id,
-          note: "You can add this user ID to adminUserIds in your admin plugin config",
-        }
-      );
-    }
 
-    logger.info(
-      "Default admin user created successfully using internal adapter",
-      {
+      // Create account with password
+      await tx.account.create({
+        data: {
+          id: createId(),
+          accountId: adminEmail,
+          providerId: "credential",
+          userId: user.id,
+          password: hashedPassword,
+        },
+      });
+
+      logger.info("Default admin user created successfully", {
         context: "initializeDefaultAdmin",
         email: adminEmail,
         userId: user.id,
-        note: "All future user creation will use Better Auth admin API",
-      }
-    );
+      });
+    });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     const errorName = error instanceof Error ? error.name : "UnknownError";

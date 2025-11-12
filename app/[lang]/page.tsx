@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { verifySession, getUser } from "@/lib/dal";
 import { getDictionary } from "./dictionaries";
 import { validateLocale } from "@/lib/locale";
+import { RestrictedContent } from "@/components/restricted-content";
 
 export default async function Home({
   params,
@@ -20,57 +21,59 @@ export default async function Home({
   const user = await getUser();
 
   return (
-    <>
-      <div className="px-4 lg:px-6">
-        <div>
-          <h1 className="text-4xl font-bold tracking-tight">
-            {dict.home.title}
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            {dict.home.administrationSubtitle}
-          </p>
-          {user && (
-            <p className="text-sm text-muted-foreground mt-1">
-              {dict.home.loggedInAs} {user.email || user.name}
+    <RestrictedContent lang={lang}>
+      <>
+        <div className="px-4 lg:px-6">
+          <div>
+            <h1 className="text-4xl font-bold tracking-tight">
+              {dict.home.title}
+            </h1>
+            <p className="text-muted-foreground mt-2">
+              {dict.home.administrationSubtitle}
             </p>
-          )}
+            {user && (
+              <p className="text-sm text-muted-foreground mt-1">
+                {dict.home.loggedInAs} {user.email || user.name}
+              </p>
+            )}
+          </div>
         </div>
-      </div>
-      <div className="px-4 lg:px-6">
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <DashboardCard
-            title={dict.home.users.title}
-            description={dict.home.users.description}
-            icon={Users}
-          />
-          <DashboardCard
-            title={dict.home.activity.title}
-            description={dict.home.activity.description}
-            icon={Activity}
-          />
-          <DashboardCard
-            title={dict.home.settings.title}
-            description={dict.home.settings.description}
-            icon={Settings}
-          />
-          <DashboardCard
-            title={dict.home.dashboard.title}
-            description={dict.home.dashboard.description}
-            icon={LayoutDashboard}
-          />
+        <div className="px-4 lg:px-6">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            <DashboardCard
+              title={dict.home.users.title}
+              description={dict.home.users.description}
+              icon={Users}
+            />
+            <DashboardCard
+              title={dict.home.activity.title}
+              description={dict.home.activity.description}
+              icon={Activity}
+            />
+            <DashboardCard
+              title={dict.home.settings.title}
+              description={dict.home.settings.description}
+              icon={Settings}
+            />
+            <DashboardCard
+              title={dict.home.dashboard.title}
+              description={dict.home.dashboard.description}
+              icon={LayoutDashboard}
+            />
+          </div>
         </div>
-      </div>
-      <div className="px-4 lg:px-6">
-        <div className="mt-8 rounded-lg border bg-card p-6">
-          <h2 className="text-2xl font-semibold mb-4">
-            {dict.home.welcomeTitle}
-          </h2>
-          <p className="text-muted-foreground">
-            {dict.home.welcomeDescription}
-          </p>
+        <div className="px-4 lg:px-6">
+          <div className="mt-8 rounded-lg border bg-card p-6">
+            <h2 className="text-2xl font-semibold mb-4">
+              {dict.home.welcomeTitle}
+            </h2>
+            <p className="text-muted-foreground">
+              {dict.home.welcomeDescription}
+            </p>
+          </div>
         </div>
-      </div>
-    </>
+      </>
+    </RestrictedContent>
   );
 }
 

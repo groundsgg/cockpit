@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { verifySession } from "@/lib/dal";
+import { verifySession, getUser } from "@/lib/dal";
+import { isAdmin } from "@/lib/access-control";
+import { prisma } from "@/lib/prisma";
 
 export async function POST(request: NextRequest) {
   try {
     const session = await verifySession();
-    if (!session || session.user.role !== "admin") {
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const user = await getUser();
+    if (!isAdmin(user)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -23,59 +28,64 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ accounts: {} });
     }
 
-    // Get account information using Better Auth's database adapter
-    const context = await auth.$context;
-    const adapter = context.adapter;
-
-    // Find all accounts and filter by userId in memory
-    // This is safer as we don't know if the adapter supports "in" operator
-    const allAccounts = await adapter.findMany({
-      model: "account",
+    // Get account information using Prisma
+    const accounts = await prisma.account.findMany({
+      where: {
+        userId: {
+          in: userIds,
+        },
+      },
     });
 
-    // Filter accounts for the given user IDs
-    const userIdSet = new Set(userIds);
-    const accounts = Array.isArray(allAccounts)
-      ? allAccounts.filter(
-          (account) =>
-            account &&
-            typeof account === "object" &&
-            "userId" in account &&
-            userIdSet.has(account.userId as string)
-        )
-      : [];
+    // Get OIDC provider ID from environment
+    const oidcProviderId = process.env.OIDC_PROVIDER_ID;
 
-    // Create a mapping of userId -> providerId
+    // Helper function to determine authMethod from providerId
+    const getAuthMethod = (
+      providerId: string
+    ): "local" | "oidc" | undefined => {
+      if (providerId === "credential") {
+        return "local";
+      } else if (oidcProviderId && providerId === oidcProviderId) {
+        return "oidc";
+      }
+      return undefined;
+    };
+
+    // Create a mapping of userId -> { providerId, authMethod }
     // If a user has multiple accounts, we'll use the first non-credential one,
     // otherwise the first one found
-    const accountMap: Record<string, string> = {};
-
-    if (Array.isArray(accounts)) {
-      // Group accounts by userId
-      const accountsByUser: Record<string, any[]> = {};
-      for (const account of accounts) {
-        if (account && typeof account === "object" && "userId" in account) {
-          const userId = account.userId as string;
-          if (!accountsByUser[userId]) {
-            accountsByUser[userId] = [];
-          }
-          accountsByUser[userId].push(account);
-        }
+    const accountMap: Record<
+      string,
+      {
+        providerId: string;
+        authMethod: "local" | "oidc" | undefined;
       }
+    > = {};
 
-      // For each user, prioritize non-credential providers
-      for (const userId of userIds) {
-        const userAccounts = accountsByUser[userId] || [];
-        if (userAccounts.length > 0) {
-          // Prefer non-credential provider, otherwise use first
-          const nonCredentialAccount = userAccounts.find(
-            (acc) => acc.providerId && acc.providerId !== "credential"
-          );
-          const account = nonCredentialAccount || userAccounts[0];
-          if (account && "providerId" in account) {
-            accountMap[userId] = account.providerId as string;
-          }
-        }
+    // Group accounts by userId
+    const accountsByUser: Record<string, typeof accounts> = {};
+    for (const account of accounts) {
+      const userId = account.userId;
+      if (!accountsByUser[userId]) {
+        accountsByUser[userId] = [];
+      }
+      accountsByUser[userId].push(account);
+    }
+
+    // For each user, prioritize non-credential providers
+    for (const userId of userIds) {
+      const userAccounts = accountsByUser[userId] || [];
+      if (userAccounts.length > 0) {
+        // Prefer non-credential provider, otherwise use first
+        const nonCredentialAccount = userAccounts.find(
+          (acc) => acc.providerId !== "credential"
+        );
+        const account = nonCredentialAccount || userAccounts[0];
+        accountMap[userId] = {
+          providerId: account.providerId,
+          authMethod: getAuthMethod(account.providerId),
+        };
       }
     }
 

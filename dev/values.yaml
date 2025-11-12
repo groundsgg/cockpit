@@ -9,10 +9,18 @@ config:
   values:
     BETTER_AUTH_URL: "http://cockpit.grounds.services"
     NEXT_PUBLIC_BETTER_AUTH_URL: "http://cockpit.grounds.services"
-    GOOGLE_CLIENT_ID: "324309530531-6ja5f5hdplokh32unf80jhki3pj1hcq0.apps.googleusercontent.com"
+    # OIDC Configuration (optional - uncomment and configure as needed)
+    # OIDC_PROVIDER_ID: "trusted-oidc"
+    # NEXT_PUBLIC_OIDC_PROVIDER_ID: "trusted-oidc"
+    # OIDC_DISCOVERY_URL: "https://auth.example.com/.well-known/openid-configuration"
+    # OIDC_SCOPES: "openid,profile,email"
+    # OIDC_ROLES_CLAIM: "roles"
+    # OIDC_ROLE_MAPPING: '{"Admin":"admin","User":"user"}'
 
 secret:
   enabled: true
   values:
     BETTER_AUTH_SECRET: "G4JDJJH0ZR5G0GJ4VJG863966H87373738"
-    GOOGLE_CLIENT_SECRET: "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"
+    # OIDC Client Secret (optional - uncomment and configure as needed)
+    # OIDC_CLIENT_ID: "your-oidc-client-id"
+    # OIDC_CLIENT_SECRET: "your-oidc-client-secret"
