@@ -6,7 +6,6 @@ import {
   Trash2,
   Edit2,
   Loader2,
-  X,
   Search,
   ArrowUpDown,
   ArrowUp,
@@ -511,14 +510,7 @@ export function RoleManagement({ dict }: RoleManagementProps) {
       </div>
 
       <div className="rounded-lg border bg-card">
-        {isLoading ? (
-          <div className="flex items-center justify-center p-8">
-            <Loader2 className="size-6 animate-spin text-muted-foreground" />
-            <span className="ml-2 text-muted-foreground">
-              {dict.roleManagement.loading}
-            </span>
-          </div>
-        ) : filteredAndSortedRoles.length === 0 ? (
+        {filteredAndSortedRoles.length === 0 ? (
           <div className="p-8 text-center text-muted-foreground">
             {searchQuery
               ? dict.roleManagement.noRolesFound

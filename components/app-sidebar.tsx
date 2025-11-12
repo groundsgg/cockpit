@@ -38,10 +38,12 @@ function AdminSection({
   dict: CommonDict;
   user?: User;
 }) {
-  const { hasPermission: hasManageUsers, isLoading: loadingUsers } =
-    useHasPermission(Permission.MANAGE_USERS);
-  const { hasPermission: hasManagePermissions, isLoading: loadingPerms } =
-    useHasPermission(Permission.MANAGE_PERMISSIONS);
+  const { hasPermission: hasManageUsers } = useHasPermission(
+    Permission.MANAGE_USERS
+  );
+  const { hasPermission: hasManagePermissions } = useHasPermission(
+    Permission.MANAGE_PERMISSIONS
+  );
 
   // Admins always have access, regardless of permission checks
   const isAdmin = user?.role === "admin";
@@ -359,8 +361,9 @@ export function AppSidebar({
   const pathname = usePathname();
 
   // Permission checks for sections
-  const { hasPermission: hasActivity, isLoading: isLoadingActivity } =
-    useHasPermission(Permission.VIEW_ACTIVITY);
+  const { isLoading: isLoadingActivity } = useHasPermission(
+    Permission.VIEW_ACTIVITY
+  );
   const {
     hasAnyPermission: hasAnySupportPermission,
     isLoading: isLoadingSupport,

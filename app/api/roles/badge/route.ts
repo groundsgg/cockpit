@@ -1,4 +1,3 @@
-import { NextRequest } from "next/server";
 import { z } from "zod";
 import { createRoute, withQuery } from "@/lib/api/handler";
 import { ok } from "@/lib/api/http";
