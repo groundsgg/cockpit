@@ -1,4 +1,5 @@
 # Multi-stage build for production
+# Requires Docker BuildKit (DOCKER_BUILDKIT=1 or buildx)
 FROM node:24.10.0-alpine AS base
 
 # Install pnpm with specific version
@@ -10,17 +11,20 @@ WORKDIR /app
 # Copy package files for dependency installation
 COPY package.json pnpm-lock.yaml ./
 
-# Install dependencies
+# Install dependencies with BuildKit cache mounts for faster rebuilds
 FROM base AS deps
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+    --mount=type=cache,id=pnpm-cache,target=/root/.cache/pnpm \
+    pnpm install --frozen-lockfile
 
 # Build Next.js application
 FROM base AS builder
+
+# Set environment variables for build (moved earlier for better caching)
+ENV NEXT_TELEMETRY_DISABLED=1
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-
-# Set environment variables for build
-ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN pnpm build
 
@@ -32,16 +36,18 @@ ARG BUILD_DATE
 ARG IMAGE_VERSION
 
 LABEL org.opencontainers.image.title="cockpit" \
-      org.opencontainers.image.description="Cockpit Dashboard - Administration für grounds.gg" \
+      org.opencontainers.image.description="Cockpit Dashboard - Administration UI for the grounds.gg platform" \
       org.opencontainers.image.vendor="grounds.gg" \
-      org.opencontainers.image.authors="grounds.gg <info@grounds.gg>" \
+      org.opencontainers.image.authors="grounds.gg <developers@grounds.gg>" \
       org.opencontainers.image.source="https://github.com/groundsgg/cockpit" \
       org.opencontainers.image.revision="$VCS_REVISION" \
       org.opencontainers.image.created="$BUILD_DATE" \
       org.opencontainers.image.version="$IMAGE_VERSION"
 
-# Install system dependencies
-RUN apk add --no-cache tini wget
+# Install system dependencies and create non-root user in single layer
+RUN apk add --no-cache tini wget && \
+    addgroup -g 1001 -S nodejs && \
+    adduser -S nextjs -u 1001 -G nodejs
 
 WORKDIR /app
 
@@ -51,15 +57,11 @@ ENV NODE_ENV=production \
     PORT=3000 \
     NEXT_TELEMETRY_DISABLED=1
 
-# Copy built application (standalone mode includes all dependencies)
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
+# Copy built application with ownership set during copy (standalone mode includes all dependencies)
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
-# Create non-root user and set ownership
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nextjs -u 1001 -G nodejs && \
-    chown -R nextjs:nodejs /app
 USER nextjs
 
 # Expose port
