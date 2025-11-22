@@ -26,7 +26,7 @@ dev:
   cockpit:
     namespace: web
     imageSelector: ghcr.io/groundsgg/cockpit/cockpit:edge
-    devImage: ghcr.io/groundsgg/containers/dev-container-node:v0.1.3
+    devImage: ghcr.io/groundsgg/containers/dev-container-node:v0.1.4
     sync:
       - path: ./
         excludePaths:
