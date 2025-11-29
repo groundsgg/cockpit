@@ -1,4 +1,4 @@
-import { PrismaClient } from "@/prisma/generated/client/client.js";
+import { PrismaClient } from "@/prisma/generated/client/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const connectionString = process.env.DATABASE_URL;
