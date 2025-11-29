@@ -49,9 +49,7 @@ export async function SidebarWrapper({
 
   return (
     <PermissionsProvider initialPermissions={permissions}>
-      <SidebarProvider
-        style={sidebarStyles}
-      >
+      <SidebarProvider style={sidebarStyles}>
         <AppSidebar
           user={user}
           dict={dict}

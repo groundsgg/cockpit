@@ -7,9 +7,8 @@ export async function register() {
   try {
     // Dynamic import to avoid loading Node.js modules in Edge runtime
     const { initializeDefaultAdmin } = await import("@/lib/init-admin");
-    const { initializePermissions, initializeAdminPermissions } = await import(
-      "@/lib/permissions-dal"
-    );
+    const { initializePermissions, initializeAdminPermissions } =
+      await import("@/lib/permissions-dal");
     const { logger } = await import("@/lib/logger");
 
     await initializeDefaultAdmin();

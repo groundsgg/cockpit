@@ -63,8 +63,8 @@ export type RolePermissionCountAggregateInputType = {
 };
 
 export type RolePermissionAggregateArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * Filter which RolePermission to aggregate.
@@ -127,8 +127,8 @@ export type GetRolePermissionAggregateType<
 };
 
 export type RolePermissionGroupByArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   where?: Prisma.RolePermissionWhereInput;
   orderBy?:
@@ -501,8 +501,8 @@ export type RolePermissionUncheckedUpdateManyWithoutPermissionInput = {
 };
 
 export type RolePermissionSelect<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = runtime.Types.Extensions.GetSelect<
   {
     role?: boolean;
@@ -514,8 +514,8 @@ export type RolePermissionSelect<
 >;
 
 export type RolePermissionSelectCreateManyAndReturn<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = runtime.Types.Extensions.GetSelect<
   {
     role?: boolean;
@@ -527,8 +527,8 @@ export type RolePermissionSelectCreateManyAndReturn<
 >;
 
 export type RolePermissionSelectUpdateManyAndReturn<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = runtime.Types.Extensions.GetSelect<
   {
     role?: boolean;
@@ -546,34 +546,34 @@ export type RolePermissionSelectScalar = {
 };
 
 export type RolePermissionOmit<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = runtime.Types.Extensions.GetOmit<
   "role" | "permissionId" | "createdAt",
   ExtArgs["result"]["rolePermission"]
 >;
 export type RolePermissionInclude<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>;
 };
 export type RolePermissionIncludeCreateManyAndReturn<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>;
 };
 export type RolePermissionIncludeUpdateManyAndReturn<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   permission?: boolean | Prisma.PermissionDefaultArgs<ExtArgs>;
 };
 
 export type $RolePermissionPayload<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   name: "RolePermission";
   objects: {
@@ -595,8 +595,8 @@ export type RolePermissionGetPayload<
 > = runtime.Types.Result.GetResult<Prisma.$RolePermissionPayload, S>;
 
 export type RolePermissionCountArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = Omit<
   RolePermissionFindManyArgs,
   "select" | "include" | "distinct" | "omit"
@@ -605,8 +605,8 @@ export type RolePermissionCountArgs<
 };
 
 export interface RolePermissionDelegate<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
   GlobalOmitOptions = {},
 > {
   [K: symbol]: {
@@ -1138,8 +1138,8 @@ export interface RolePermissionDelegate<
 export interface Prisma__RolePermissionClient<
   T,
   Null = never,
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
   GlobalOmitOptions = {},
 > extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise";
@@ -1209,8 +1209,8 @@ export interface RolePermissionFieldRefs {
  * RolePermission findUnique
  */
 export type RolePermissionFindUniqueArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * Select specific fields to fetch from the RolePermission
@@ -1234,8 +1234,8 @@ export type RolePermissionFindUniqueArgs<
  * RolePermission findUniqueOrThrow
  */
 export type RolePermissionFindUniqueOrThrowArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * Select specific fields to fetch from the RolePermission
@@ -1259,8 +1259,8 @@ export type RolePermissionFindUniqueOrThrowArgs<
  * RolePermission findFirst
  */
 export type RolePermissionFindFirstArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * Select specific fields to fetch from the RolePermission
@@ -1318,8 +1318,8 @@ export type RolePermissionFindFirstArgs<
  * RolePermission findFirstOrThrow
  */
 export type RolePermissionFindFirstOrThrowArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * Select specific fields to fetch from the RolePermission
@@ -1377,8 +1377,8 @@ export type RolePermissionFindFirstOrThrowArgs<
  * RolePermission findMany
  */
 export type RolePermissionFindManyArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * Select specific fields to fetch from the RolePermission
@@ -1431,8 +1431,8 @@ export type RolePermissionFindManyArgs<
  * RolePermission create
  */
 export type RolePermissionCreateArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * Select specific fields to fetch from the RolePermission
@@ -1459,8 +1459,8 @@ export type RolePermissionCreateArgs<
  * RolePermission createMany
  */
 export type RolePermissionCreateManyArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * The data used to create many RolePermissions.
@@ -1475,8 +1475,8 @@ export type RolePermissionCreateManyArgs<
  * RolePermission createManyAndReturn
  */
 export type RolePermissionCreateManyAndReturnArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * Select specific fields to fetch from the RolePermission
@@ -1503,8 +1503,8 @@ export type RolePermissionCreateManyAndReturnArgs<
  * RolePermission update
  */
 export type RolePermissionUpdateArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * Select specific fields to fetch from the RolePermission
@@ -1535,8 +1535,8 @@ export type RolePermissionUpdateArgs<
  * RolePermission updateMany
  */
 export type RolePermissionUpdateManyArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * The data used to update RolePermissions.
@@ -1559,8 +1559,8 @@ export type RolePermissionUpdateManyArgs<
  * RolePermission updateManyAndReturn
  */
 export type RolePermissionUpdateManyAndReturnArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * Select specific fields to fetch from the RolePermission
@@ -1595,8 +1595,8 @@ export type RolePermissionUpdateManyAndReturnArgs<
  * RolePermission upsert
  */
 export type RolePermissionUpsertArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * Select specific fields to fetch from the RolePermission
@@ -1634,8 +1634,8 @@ export type RolePermissionUpsertArgs<
  * RolePermission delete
  */
 export type RolePermissionDeleteArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * Select specific fields to fetch from the RolePermission
@@ -1659,8 +1659,8 @@ export type RolePermissionDeleteArgs<
  * RolePermission deleteMany
  */
 export type RolePermissionDeleteManyArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * Filter which RolePermissions to delete
@@ -1676,8 +1676,8 @@ export type RolePermissionDeleteManyArgs<
  * RolePermission without action
  */
 export type RolePermissionDefaultArgs<
-  ExtArgs extends
-    runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+  ExtArgs extends runtime.Types.Extensions.InternalArgs =
+    runtime.Types.Extensions.DefaultArgs,
 > = {
   /**
    * Select specific fields to fetch from the RolePermission
