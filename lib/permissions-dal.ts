@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import {
@@ -7,6 +8,11 @@ import {
   isValidPermission,
 } from "@/lib/permissions";
 import { randomBytes } from "crypto";
+import {
+  getCachedPermissionsForRole,
+  cachePermissionsForRole,
+  invalidateRolePermissionsCache,
+} from "@/lib/permissions-cache";
 
 /**
  * Initialize permissions in the database from the enum
@@ -140,9 +146,10 @@ export async function getPermissionIdByName(
 }
 
 /**
- * Get all permissions for a specific role
+ * Internal function to fetch permissions from database
+ * This is wrapped with caching layers
  */
-export async function getPermissionsForRole(
+async function fetchPermissionsForRoleFromDb(
   role: string
 ): Promise<Permission[]> {
   try {
@@ -170,12 +177,36 @@ export async function getPermissionsForRole(
     return permissions;
   } catch (error) {
     logger.error("Failed to get permissions for role", error, {
-      context: "getPermissionsForRole",
+      context: "fetchPermissionsForRoleFromDb",
       role,
     });
     return [];
   }
 }
+
+/**
+ * Get all permissions for a specific role
+ * Uses two-level caching:
+ * 1. React cache() for request-level deduplication
+ * 2. In-memory LRU cache for cross-request caching
+ */
+export const getPermissionsForRole = cache(
+  async (role: string): Promise<Permission[]> => {
+    // Check in-memory cache first
+    const cached = getCachedPermissionsForRole(role);
+    if (cached !== null) {
+      return cached;
+    }
+
+    // Fetch from database
+    const permissions = await fetchPermissionsForRoleFromDb(role);
+
+    // Cache the result
+    cachePermissionsForRole(role, permissions);
+
+    return permissions;
+  }
+);
 
 /**
  * Get all roles that have a specific permission
@@ -249,6 +280,9 @@ export async function assignPermissionToRole(
       },
     });
 
+    // Invalidate cache for this role
+    invalidateRolePermissionsCache(role);
+
     logger.info("Permission assigned to role", {
       context: "assignPermissionToRole",
       role,
@@ -286,6 +320,9 @@ export async function removePermissionFromRole(
         },
       },
     });
+
+    // Invalidate cache for this role
+    invalidateRolePermissionsCache(role);
 
     logger.info("Permission removed from role", {
       context: "removePermissionFromRole",

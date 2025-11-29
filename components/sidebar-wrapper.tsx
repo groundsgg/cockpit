@@ -1,12 +1,18 @@
-"use client";
-
+import type { CSSProperties, ReactNode } from "react";
 import { AppHeader } from "@/components/app-header";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { PermissionsProvider } from "@/lib/permissions-client";
+import { getUserPermissions } from "@/lib/access-control";
 import type { User, CommonDict } from "@/types";
 
+const sidebarStyles: CSSProperties & Record<`--${string}`, string> = {
+  "--sidebar-width": "16rem",
+  "--header-height": "4rem",
+};
+
 type SidebarWrapperProps = {
-  children: React.ReactNode;
+  children: ReactNode;
   user?: User;
   dict: CommonDict;
   fullDict?: {
@@ -27,7 +33,7 @@ type SidebarWrapperProps = {
   lang: string;
 };
 
-export function SidebarWrapper({
+export async function SidebarWrapper({
   children,
   user,
   dict,
@@ -39,32 +45,31 @@ export function SidebarWrapper({
     return <>{children}</>;
   }
 
+  const permissions = await getUserPermissions(user);
+
   return (
-    <SidebarProvider
-      style={
-        {
-          "--sidebar-width": "16rem",
-          "--header-height": "4rem",
-        } as React.CSSProperties
-      }
-    >
-      <AppSidebar
-        user={user}
-        dict={dict}
-        fullDict={fullDict}
-        lang={lang}
-        variant="inset"
-      />
-      <SidebarInset>
-        <AppHeader dict={dict} fullDict={fullDict} lang={lang} />
-        <div className="flex flex-1 flex-col">
-          <div className="flex flex-1 flex-col gap-2">
-            <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-              {children}
+    <PermissionsProvider initialPermissions={permissions}>
+      <SidebarProvider
+        style={sidebarStyles}
+      >
+        <AppSidebar
+          user={user}
+          dict={dict}
+          fullDict={fullDict}
+          lang={lang}
+          variant="inset"
+        />
+        <SidebarInset>
+          <AppHeader dict={dict} fullDict={fullDict} lang={lang} />
+          <div className="flex flex-1 flex-col">
+            <div className="flex flex-1 flex-col gap-2">
+              <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+                {children}
+              </div>
             </div>
           </div>
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+        </SidebarInset>
+      </SidebarProvider>
+    </PermissionsProvider>
   );
 }
