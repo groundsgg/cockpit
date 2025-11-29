@@ -3,9 +3,9 @@
 import { useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { UserManagement } from "@/components/user-management";
-import { RolePermissionManagement } from "@/components/role-permission-management";
-import { RoleManagement } from "@/components/role-management";
+import { UserManagement } from "@/components/user-management/user-management-page";
+import { RolePermissionManagement } from "@/components/role-permission-management/role-permission-page";
+import { RoleManagement } from "@/components/role-management/role-management-page";
 
 type AdminSettingsTabsProps = {
   dict: {
