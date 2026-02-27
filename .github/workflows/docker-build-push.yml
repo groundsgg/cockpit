@@ -124,7 +124,7 @@ jobs:
           output-file: sbom.spdx.json
 
       - name: 📤 Upload SBOM
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: sbom-cockpit-${{ needs.determine-tags.outputs.is-release == 'true' && 'release' || 'edge' }}
           path: sbom.spdx.json
