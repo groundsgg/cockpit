@@ -94,66 +94,74 @@ export function LoginPageClient() {
             {dict.title}
           </h2>
 
-          <form onSubmit={handleEmailSignIn} className="space-y-4 mb-6">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium mb-2">
-                {dict.emailLabel}
-              </label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                disabled={isLoading}
-                suppressHydrationWarning
+          {process.env.NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD !== "true" && (
+            <form onSubmit={handleEmailSignIn} className="space-y-4 mb-6">
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium mb-2">
+                  {dict.emailLabel}
+                </label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  disabled={isLoading}
+                  suppressHydrationWarning
+                  className="w-full"
+                  placeholder={dict.emailLabel}
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-medium mb-2"
+                >
+                  {dict.passwordLabel}
+                </label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  disabled={isLoading}
+                  suppressHydrationWarning
+                  className="w-full"
+                  placeholder={dict.passwordLabel}
+                />
+              </div>
+              {error && <Alert variant="destructive" description={error} />}
+              <LoadingButton
+                type="submit"
                 className="w-full"
-                placeholder={dict.emailLabel}
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium mb-2"
+                isLoading={isLoading}
+                loadingText="Signing in..."
               >
-                {dict.passwordLabel}
-              </label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                disabled={isLoading}
-                suppressHydrationWarning
-                className="w-full"
-                placeholder={dict.passwordLabel}
-              />
-            </div>
-            {error && <Alert variant="destructive" description={error} />}
-            <LoadingButton
-              type="submit"
-              className="w-full"
-              isLoading={isLoading}
-              loadingText="Signing in..."
-            >
-              <LogIn className="h-5 w-5" />
-              {dict.signInButton}
-            </LoadingButton>
-          </form>
+                <LogIn className="h-5 w-5" />
+                {dict.signInButton}
+              </LoadingButton>
+            </form>
+          )}
+
+          {error && process.env.NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD === "true" && (
+            <Alert variant="destructive" description={error} className="mb-6" />
+          )}
 
           {process.env.NEXT_PUBLIC_OIDC_PROVIDER_ID && (
             <>
-              <div className="relative mb-6 mt-6">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
+              {process.env.NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD !== "true" && (
+                <div className="relative mb-6 mt-6">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-card px-2 text-muted-foreground">
+                      {dict.signInWith}
+                    </span>
+                  </div>
                 </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-card px-2 text-muted-foreground">
-                    {dict.signInWith}
-                  </span>
-                </div>
-              </div>
+              )}
 
               <Button
                 onClick={handleOidcSignIn}
