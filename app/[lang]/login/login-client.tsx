@@ -97,7 +97,10 @@ export function LoginPageClient() {
           {process.env.NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD !== "true" && (
             <form onSubmit={handleEmailSignIn} className="space-y-4 mb-6">
               <div>
-                <label htmlFor="email" className="block text-sm font-medium mb-2">
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-medium mb-2"
+                >
                   {dict.emailLabel}
                 </label>
                 <Input
@@ -144,9 +147,14 @@ export function LoginPageClient() {
             </form>
           )}
 
-          {error && process.env.NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD === "true" && (
-            <Alert variant="destructive" description={error} className="mb-6" />
-          )}
+          {error &&
+            process.env.NEXT_PUBLIC_DISABLE_EMAIL_PASSWORD === "true" && (
+              <Alert
+                variant="destructive"
+                description={error}
+                className="mb-6"
+              />
+            )}
 
           {process.env.NEXT_PUBLIC_OIDC_PROVIDER_ID && (
             <>

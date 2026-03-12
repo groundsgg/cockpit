@@ -162,7 +162,12 @@ function getOidcConfig() {
   const tokenUrl = process.env.OIDC_TOKEN_URL;
 
   // Either discoveryUrl or explicit endpoints are required
-  if (!providerId || !clientId || !clientSecret || (!discoveryUrl && !authorizationUrl)) {
+  if (
+    !providerId ||
+    !clientId ||
+    !clientSecret ||
+    (!discoveryUrl && !authorizationUrl)
+  ) {
     return null;
   }
   const scopes = process.env.OIDC_SCOPES?.split(",").map((s) => s.trim()) || [
@@ -257,8 +262,12 @@ export const auth = betterAuth({
               providerId: oidcConfig.providerId,
               clientId: oidcConfig.clientId,
               clientSecret: oidcConfig.clientSecret,
-              ...(oidcConfig.discoveryUrl ? { discoveryUrl: oidcConfig.discoveryUrl } : {}),
-              ...(oidcConfig.authorizationUrl ? { authorizationUrl: oidcConfig.authorizationUrl } : {}),
+              ...(oidcConfig.discoveryUrl
+                ? { discoveryUrl: oidcConfig.discoveryUrl }
+                : {}),
+              ...(oidcConfig.authorizationUrl
+                ? { authorizationUrl: oidcConfig.authorizationUrl }
+                : {}),
               ...(oidcConfig.tokenUrl ? { tokenUrl: oidcConfig.tokenUrl } : {}),
               scopes: oidcConfig.scopes,
               overrideUserInfo: false,
@@ -283,10 +292,19 @@ export const auth = betterAuth({
                 const idToken = tokens.idToken;
                 const decodedIdToken = idToken ? decodeJwtToken(idToken) : null;
 
-                const email = decodedIdToken?.email || decodedAccessToken?.email || decodedAccessToken?.preferred_username || decodedIdToken?.preferred_username;
-                const name = decodedIdToken?.name || decodedAccessToken?.name || decodedAccessToken?.preferred_username;
+                const email =
+                  decodedIdToken?.email ||
+                  decodedAccessToken?.email ||
+                  decodedAccessToken?.preferred_username ||
+                  decodedIdToken?.preferred_username;
+                const name =
+                  decodedIdToken?.name ||
+                  decodedAccessToken?.name ||
+                  decodedAccessToken?.preferred_username;
 
-                const minecraftUuid = decodedAccessToken?.minecraft_uuid || decodedIdToken?.minecraft_uuid;
+                const minecraftUuid =
+                  decodedAccessToken?.minecraft_uuid ||
+                  decodedIdToken?.minecraft_uuid;
 
                 // User-Info zurückgeben mit Rollen
                 return {
@@ -320,7 +338,9 @@ export const auth = betterAuth({
                 }
 
                 // Extract Minecraft UUID from profile (set in getUserInfo)
-                const minecraftUuid = profile._minecraftUuid as string | undefined;
+                const minecraftUuid = profile._minecraftUuid as
+                  | string
+                  | undefined;
 
                 // Prüfe, ob bereits ein User mit dieser Email existiert
                 const existingUser = await prisma.user.findUnique({
@@ -369,7 +389,9 @@ export const auth = betterAuth({
                       if (createdUser) {
                         const needsUpdate =
                           createdUser.role !== cockpitRole ||
-                          (minecraftUuid && createdUser.minecraftUuid !== minecraftUuid);
+                          (minecraftUuid &&
+                            (createdUser as any).minecraftUuid !==
+                              minecraftUuid);
                         if (needsUpdate) {
                           await prisma.user.update({
                             where: { id: createdUser.id },
