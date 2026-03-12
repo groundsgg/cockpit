@@ -158,23 +158,11 @@ function getOidcConfig() {
   const clientId = process.env.OIDC_CLIENT_ID;
   const clientSecret = process.env.OIDC_CLIENT_SECRET;
   const discoveryUrl = process.env.OIDC_DISCOVERY_URL;
-  if (!providerId || !clientId || !clientSecret || !discoveryUrl) {
-    return null;
-  }
-  if (discoveryUrl.trim() === "") {
-    return null;
-  }
-  try {
-    const url = new URL(discoveryUrl);
-    if (url.protocol !== "https:") {
-      console.error("[Better Auth] OIDC_DISCOVERY_URL must use HTTPS protocol");
-      return null;
-    }
-  } catch (error) {
-    console.error(
-      "[Better Auth] OIDC_DISCOVERY_URL is not a valid URL:",
-      discoveryUrl
-    );
+  const authorizationUrl = process.env.OIDC_AUTHORIZATION_URL;
+  const tokenUrl = process.env.OIDC_TOKEN_URL;
+
+  // Either discoveryUrl or explicit endpoints are required
+  if (!providerId || !clientId || !clientSecret || (!discoveryUrl && !authorizationUrl)) {
     return null;
   }
   const scopes = process.env.OIDC_SCOPES?.split(",").map((s) => s.trim()) || [
@@ -191,7 +179,9 @@ function getOidcConfig() {
     providerId,
     clientId,
     clientSecret,
-    discoveryUrl,
+    discoveryUrl: discoveryUrl || undefined,
+    authorizationUrl: authorizationUrl || undefined,
+    tokenUrl: tokenUrl || undefined,
     scopes,
     rolesClaim,
     roleMapping,
@@ -210,7 +200,7 @@ export const auth = betterAuth({
       })
     : undefined,
   emailAndPassword: {
-    enabled: true,
+    enabled: process.env.DISABLE_EMAIL_PASSWORD !== "true",
     disableSignUp: true,
     password: {
       hash: hashPassword,
@@ -267,7 +257,9 @@ export const auth = betterAuth({
               providerId: oidcConfig.providerId,
               clientId: oidcConfig.clientId,
               clientSecret: oidcConfig.clientSecret,
-              discoveryUrl: oidcConfig.discoveryUrl,
+              ...(oidcConfig.discoveryUrl ? { discoveryUrl: oidcConfig.discoveryUrl } : {}),
+              ...(oidcConfig.authorizationUrl ? { authorizationUrl: oidcConfig.authorizationUrl } : {}),
+              ...(oidcConfig.tokenUrl ? { tokenUrl: oidcConfig.tokenUrl } : {}),
               scopes: oidcConfig.scopes,
               overrideUserInfo: false,
               getUserInfo: async (tokens) => {
@@ -291,16 +283,22 @@ export const auth = betterAuth({
                 const idToken = tokens.idToken;
                 const decodedIdToken = idToken ? decodeJwtToken(idToken) : null;
 
+                const email = decodedIdToken?.email || decodedAccessToken?.email || decodedAccessToken?.preferred_username || decodedIdToken?.preferred_username;
+                const name = decodedIdToken?.name || decodedAccessToken?.name || decodedAccessToken?.preferred_username;
+
+                const minecraftUuid = decodedAccessToken?.minecraft_uuid || decodedIdToken?.minecraft_uuid;
+
                 // User-Info zurückgeben mit Rollen
                 return {
                   id: decodedIdToken?.sub || decodedAccessToken?.sub,
-                  email: decodedIdToken?.email || decodedAccessToken?.email,
-                  name: decodedIdToken?.name || decodedAccessToken?.name,
+                  email,
+                  name,
                   emailVerified:
                     decodedIdToken?.email_verified ||
-                    decodedAccessToken?.email_verified,
-                  // Rollen als Custom-Feld hinzufügen, damit sie in mapProfileToUser verfügbar sind
+                    decodedAccessToken?.email_verified ||
+                    true,
                   _roles: roles,
+                  _minecraftUuid: minecraftUuid,
                 };
               },
               mapProfileToUser: async (profile) => {
@@ -310,17 +308,19 @@ export const auth = betterAuth({
                   throw new Error("Email is required for OIDC authentication");
                 }
 
-                // Rollen aus profile extrahieren (wurden in getUserInfo gesetzt)
+                // Extract roles from profile (set in getUserInfo)
                 let oidcRoles: string[] = [];
                 if (profile._roles && Array.isArray(profile._roles)) {
                   oidcRoles = profile._roles;
                 } else {
-                  // Fallback: Versuche Rollen aus ID Token zu extrahieren
                   oidcRoles = extractRolesFromToken(
                     profile,
                     oidcConfig.rolesClaim
                   );
                 }
+
+                // Extract Minecraft UUID from profile (set in getUserInfo)
+                const minecraftUuid = profile._minecraftUuid as string | undefined;
 
                 // Prüfe, ob bereits ein User mit dieser Email existiert
                 const existingUser = await prisma.user.findUnique({
@@ -348,60 +348,43 @@ export const auth = betterAuth({
                       acc.providerId === oidcConfig.providerId
                   );
 
-                  if (hasOidcAccount) {
-                    // Bestehendes OIDC-Account: Setze Rolle direkt in DB, falls sie überschrieben wurde
-                    // Setze Rolle direkt in DB, um sicherzustellen, dass sie nicht überschrieben wird
-                    await prisma.user
-                      .update({
-                        where: { id: existingUser.id },
-                        data: { role: cockpitRole },
-                      })
-                      .catch(() => {
-                        // Error updating role, continue anyway
-                      });
-                    const returnValue = {
-                      role: cockpitRole,
-                    } as any;
-                    return returnValue;
-                  } else {
-                    // Erstmaliges OIDC-Account Linking: Setze Rolle direkt in DB
-                    // Setze Rolle direkt in DB, um sicherzustellen, dass sie nicht überschrieben wird
-                    await prisma.user
-                      .update({
-                        where: { id: existingUser.id },
-                        data: { role: cockpitRole },
-                      })
-                      .catch(() => {
-                        // Error updating role, continue anyway
-                      });
-                    const returnValue = {
-                      role: cockpitRole,
-                    } as any;
-                    return returnValue;
-                  }
+                  // Update role and minecraftUuid in DB
+                  await prisma.user
+                    .update({
+                      where: { id: existingUser.id },
+                      data: {
+                        role: cockpitRole,
+                        ...(minecraftUuid ? { minecraftUuid } : {}),
+                      },
+                    })
+                    .catch(() => {});
+                  return { role: cockpitRole } as any;
                 } else {
-                  // Neuer User: Verwende OIDC-Rollen
-                  const returnValue = {
-                    role: cockpitRole,
-                  } as any;
-                  // Für neue User wird die Rolle von Better Auth gesetzt, aber wir fügen einen Post-Processing-Schritt hinzu
-                  // Der User wird nach dem Erstellen aktualisiert, falls die Rolle überschrieben wurde
+                  // New user: post-process to ensure role and minecraftUuid are set
                   setTimeout(async () => {
                     try {
                       const createdUser = await prisma.user.findUnique({
                         where: { email },
                       });
-                      if (createdUser && createdUser.role !== cockpitRole) {
-                        await prisma.user.update({
-                          where: { id: createdUser.id },
-                          data: { role: cockpitRole },
-                        });
+                      if (createdUser) {
+                        const needsUpdate =
+                          createdUser.role !== cockpitRole ||
+                          (minecraftUuid && createdUser.minecraftUuid !== minecraftUuid);
+                        if (needsUpdate) {
+                          await prisma.user.update({
+                            where: { id: createdUser.id },
+                            data: {
+                              role: cockpitRole,
+                              ...(minecraftUuid ? { minecraftUuid } : {}),
+                            },
+                          });
+                        }
                       }
                     } catch (err) {
-                      // Error in post-processing, continue anyway
+                      // Post-processing failed, continue anyway
                     }
                   }, 1000);
-                  return returnValue;
+                  return { role: cockpitRole } as any;
                 }
               },
             },

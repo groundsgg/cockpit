@@ -21,6 +21,7 @@ model User {
   createdAt     DateTime  @default(now()) @map("createdAt")
   updatedAt     DateTime  @updatedAt @map("updatedAt")
   role          String?
+  minecraftUuid String?   @unique @map("minecraftUuid")
   banned        Boolean?
   banReason     String?   @map("banReason")
   banExpires    DateTime? @map("banExpires")
